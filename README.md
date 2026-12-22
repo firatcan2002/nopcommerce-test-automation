@@ -53,6 +53,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Tes
 
 Slow mode outlines each explicitly inspected element in red for 0.7 seconds. WebDriverWait handles readiness in both modes. The runner preserves pytest failures and generates local reports in `allure-report/index.html` and `test-results/report.html`. Each run replaces the current reports. PNG and text evidence for failures remains under `test-results/failures` when Chrome is available.
 
+For a five-case smoke demonstration that preserves the full-suite reports, use the separate commands in the [presentation guide](docs/PRESENTATION.md).
+
 ## Environment
 
 The application and its database are separate from this repository. The launchers assume an existing, user-owned installation under `%LOCALAPPDATA%\NopSmoke` with a PostgreSQL data directory, a Windows x64 store package and a Windows DPAPI-protected database secret. Run them under the account that provisioned the environment. A clone alone does not provision the store.

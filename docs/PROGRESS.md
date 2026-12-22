@@ -193,6 +193,14 @@ Altı hedefli Headless kontrol 56,97 saniyede, yanlış mevcut parola senaryosu 
 
 Tam Headless koşusu 626,59 saniyede tamamlandı. Allure ve pytest-html raporlarında 108 başarılı test ve TC001–TC108 kimliklerinin tekilliği doğrulandı. Ayrı TC100 Slow ve altı hedefli Headless raporu da başarılı. Önceki 90 test dosyası ve tarayıcı izolasyonu korundu. Uygulama iş kurallarına aykırı bir sonuç saptanmadığı için hata kaydı açılması gerekmedi.
 
+## Ortam ve sunum hazırlığı doğrulaması
+
+- Yalnızca `%LOCALAPPDATA%\NopSmoke\store\Nop.Web.exe` işlemi durduruldu, izole `data` kümesi `pg_ctl -m fast -w stop` ile kapatıldı. 8090 ve 55432 portlarında dinleyici kalmadığı doğrulandı. `Start-Store.ps1` ile iki servis yeniden başladı ve mağaza HTTP 200 döndürdü. Başlatıcı ikinci kez çağrıldığında mevcut süreç korundu.
+- Her iki servis yalnızca `127.0.0.1` üzerinde dinliyor. `Assert-CheckoutSafety.ps1` başarılı, etkin tek ödeme yöntemi Check / Money Order, PayPal ve Send emails devre dışı. Bekleyen ve sentetik e-posta kaydı sıfır.
+- Selenium Manager `--offline` ile yereldeki ChromeDriver'ı buldu. Chrome ve ChromeDriver `159.0.8154.112` sürümlerinde eşleşiyor. Fiziksel internet bağlantısı kesilmeden çevrimdışı sürücü çözümlemesi doğrulandı.
+- Yalnızca TC001–TC005 Headless modunda çalıştırıldı. 19,60 saniyede 5 başarılı, 0 başarısız ve 103 test seçim dışı. Allure ve pytest-html sunum raporları `test-results/presentation-smoke/` altında doğrulandı. Önceki 108 testin ana Allure/HTML raporları ve ham Allure sonuçları SHA-256 ile karşılaştırıldı ve aynı kaldı.
+- Başlatma, durdurma, smoke, rapor açma ve kullanıcı tarafından uygulanacak yeniden başlatma/çevrimdışı kontrol adımları [PRESENTATION.md](PRESENTATION.md) dosyasına kaydedildi. Mağaza çalışır durumda bırakıldı.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
