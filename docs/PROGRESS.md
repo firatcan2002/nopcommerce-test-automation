@@ -243,6 +243,15 @@ Son salt okunur veritabanı kontrolünde 26 sentetik siparişin tamamı Check / 
 - H-01 ve L-05 için [publication.md](publication.md) dosyasında noreply geçişi, geçmişteki kişisel e-posta metadatasını güvenli biçimde ele alma planı, MIT lisans önerisi ve üçüncü taraf nopCommerce lisansının kapsamı belgelendi. Kalıcı kimlik yapılandırması, geçmiş değişikliği, lisans seçimi ve public geçiş kullanıcı kararını bekliyor.
 - Uygulama ve test kodları değişmedi. Aşama 8.1'e ait 108/108 test kanıtı kullanılmaya devam edildi. Sunucu düzeyinde tam ağ izolasyonu doğrulanmadı.
 
+## Aşama 8.3 — Git gizliliği ve MIT lisansı
+
+- Kullanıcı, telif sahibi Fırat Can olarak 2026 tarihli özgün otomasyon kodunu MIT ile lisanslama hakkını doğruladı. MIT lisansı eklendi. Üçüncü taraf nopCommerce, bağımlılıklar ve üçüncü taraf içerik bu lisansın kapsamı dışında açıklandı.
+- GitHub noreply adresi yalnızca bu deponun yerel Git yapılandırmasında kalıcı olarak ayarlandı. Etkin author ve committer alanları ile global Git e-posta ayarının değişmediği doğrulandı. GitHub deposu private ve uzak `main` dalında, tag bulunmuyor.
+- Başlangıçta 14 commit'in 9'unda kişisel e-posta metadatası, bunlar ve takip eden commit dahil 10 hash değişikliği etkisi belirlendi. Aşama 8.3 yerel hazırlık commit'i eklendiğinde toplam 15 commit ve beklenen 11 hash değişikliği söz konusu. Geçmiş, commit içerikleri, mesajlar ve ebeveyn ilişkilerinin korunacağı yöntem [publication.md](publication.md) içinde belgelendi.
+- Tüm erişilebilir 14 başlangıç commit'i ve 109 farklı tarihsel dosya içeriği statik olarak tarandı. Belirlenen kişisel adres dosya içeriğinde veya commit mesajında bulunmadı. Ek gerçek secret, kişisel dizin, hassas dosya veya beklenmeyen e-posta örüntüsü saptanmadı. Bu kontrol mutlak secret yokluğu garantisi sağlamaz. İki rapor PNG'sinde metin/EXIF metadatası bulunmadı.
+- Git bundle, özel mailmap, referans envanteri ve doğrulama bilgileri depodan ayrı, kullanıcının yerel AppData alanında erişimi sınırlandırılmış özel yedek dizininde muhafaza edilmek üzere hazırlandı. Bundle ve mailmap dosyaları ile yerel inceleme raporu Git ignore kapsamına alındı.
+- Testler yeniden çalıştırılmadı, test ve uygulama kodları değişmedi. İkinci bilgisayar kurulumu ve sunucu düzeyinde tam ağ izolasyonu doğrulanmış değildir. Geçmişi değiştirme, force push ve depoyu public yapma işlemleri ayrı kullanıcı onayı bekliyor.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -265,4 +274,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 8.2 dokümantasyon ve portföy hazırlığı tamamlandı. Kalan yayın engelleri [publication.md](publication.md) içinde listeleniyor. Public geçiş için kullanıcı yönlendirmesi bekleniyor.
+Aşama 8.3 yerel gizlilik ve lisans hazırlığı tamamlandı. Geçmiş temizleme ve public yayın kararları [publication.md](publication.md) içinde belgeli. Ayrı kullanıcı onayı bekleniyor.

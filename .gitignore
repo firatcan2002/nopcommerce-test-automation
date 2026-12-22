@@ -26,3 +26,8 @@ appsettings*.json
 secrets/
 .vscode/
 .idea/
+*.bundle
+*.mailmap
+/.mailmap
+/.history-private/
+/FINAL_REVIEW.md

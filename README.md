@@ -122,4 +122,6 @@ Slow mode highlights inspected elements for 0.7 seconds. The default runner repl
 
 ## Third-party software and licensing
 
-[nopCommerce 5.00.2](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) is used as a separate application under test and is governed by its [upstream license](https://github.com/nopSolutions/nopCommerce/blob/release-5.00.2/LICENSE.md). Selenium, pytest, Allure and other dependencies retain their respective licenses. The automation project's own license is pending owner approval; see the [publication checklist](docs/publication.md).
+The original automation code and its associated documentation that the copyright holder is authorized to publish are available under the [MIT License](LICENSE). Copyright (c) 2026 Fırat Can.
+
+[nopCommerce 5.00.2](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) is used as a separate application under test and is governed by its [upstream license](https://github.com/nopSolutions/nopCommerce/blob/release-5.00.2/LICENSE.md). Dependencies, third-party assets and third-party interface elements in report images retain their applicable rights and licenses. They are outside the project's MIT grant. See the [publication checklist](docs/publication.md).

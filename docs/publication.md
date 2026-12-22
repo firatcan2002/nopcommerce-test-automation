@@ -2,22 +2,15 @@
 
 ## Current status
 
-The repository is private. Stage 8.2 prepares documentation and evidence. Publication, permanent Git identity configuration, history replacement and a project license require the owner's decision.
+The repository is private. Stage 8.3 completes the approved MIT licensing and repository-local Git identity configuration. History replacement, force push and public visibility remain separate decisions requiring explicit owner approval.
 
 ## Commit-email privacy (H-01)
 
-The commit history contains personal email metadata in both author and committer fields. The Stage 8.2 review found nine affected commits before the documentation commit. Changing the current commit address affects future commits only. The individual address is intentionally omitted. The Stage 8.2 documentation commit uses the authenticated owner's ID-based GitHub noreply address for that commit alone; permanent repository configuration remains pending.
+The commit history contains personal email metadata in both author and committer fields. Changing the current commit address affects future commits only. The individual address is intentionally omitted. Stage 8.3 verified the GitHub owner and the ID-based noreply address on the previous commit, and configured the same address with `git config --local user.email`. Both effective author and committer identities were verified; global Git email configuration was unchanged.
 
 ### Future commits
 
-1. In GitHub account **Settings > Emails**, obtain the exact GitHub-provided noreply address. Enable email privacy and, if desired, the option blocking pushes that expose a private email.
-2. Configure this repository specifically to avoid affecting other local projects.
-
-   ```powershell
-   git config --local user.email 'YOUR_GITHUB_NOREPLY_ADDRESS'
-   ```
-
-3. Verify both new author and committer addresses without displaying the old personal email.
+The repository-local configuration is complete. The account-level email privacy and private-email push-blocking settings remain the owner's account preferences. A future commit can be checked without printing addresses.
 
    ```powershell
    git log -1 --format='%ae%n%ce' |
@@ -28,24 +21,46 @@ Sources: [GitHub commit email documentation](https://docs.github.com/en/account-
 
 ### Existing historical metadata
 
-Owner approval is required for history replacement. Suggested procedure:
+| History inventory | Stage 8.3 baseline | With the local preparation commit |
+| --- | ---: | ---: |
+| Reachable commits | 14 | 15 |
+| Commits containing the personal email in metadata | 9 | 9 |
+| Commits expected to obtain new hashes (including descendants) | 10 | 11 |
+| Local branches / remote-tracking references / tags | 1 / 1 / 0 | 1 / 1 / 0 |
 
-1. Keep the repository private, coordinate with everyone who has access or a clone, and freeze history-changing work. Record the current references.
-2. Make a private backup and a separate disposable clone. Inventory all available branches, tags and reachable commits, checking author, committer and tagger metadata, commit messages and file contents. Suppress personal values in logs and shared output.
-3. In the disposable clone only, prepare a private mailmap mapping the old author and committer address to the verified noreply address. Use a maintained history-rewriting tool such as [git-filter-repo](https://github.com/newren/git-filter-repo) with its mailmap facility. Keep the map outside tracked files. Inspect tagger metadata and any additional affected identities.
-4. Verify the sanitized history by comparing full tracked source trees, test identifiers and documentation with the approved original. Check all refs and reachable metadata for the old address without printing it. Record the old-to-new provenance mapping privately because commit hashes and existing report references will change.
-5. Decide whether to replace the existing remote history or create a distinct clean publication repository. A clean publication repository allows the original history to remain private without a force push, but requires separate approval and a new audited history. If replacement is authorized later, coordinate explicit remote-update approval, branch protection, re-cloning and any GitHub support to address residual exposure.
-6. Before any visibility change, verify the remote refs, recheck file contents and metadata, and address any old copies as far as feasible. A rewrite cannot recall independently retained copies.
+The inspected GitHub repository had one remote branch, `main`, and no tags. The previously published history has 14 commits. Local `main` includes the Stage 8.3 preparation commit. Both branches contain the nine affected commits. No signed commit or merge-tag header was identified in the baseline inventory.
 
-No history rewrite or force push is part of Stage 8.2. See [GitHub's history cleanup guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+### Private backup
 
-## License recommendation (L-05)
+The local preparation uses a Git bundle containing all existing refs and their reachable objects. The bundle, restricted inventory, email map and verification record are stored outside the repository under the current Windows user's `%LOCALAPPDATA%\ECommerceTestAutomationPrivate\` directory, with access restricted to that account and SYSTEM. The bundle is a sensitive original-history backup and must remain private. It contains history with the original identity metadata. The repository also ignores bundle files, mailmaps and the reserved private history directory.
 
-**Proposed license: MIT**, subject to owner approval and confirmation of ownership of the original automation code. It is a concise permissive license that allows reuse, modification and redistribution provided applicable notices are preserved. See [MIT license overview and text](https://choosealicense.com/licenses/mit/).
+### Planned cleanup (approval required before execution)
 
-The project uses black-box browser automation of a separately installed nopCommerce instance. The release's [nopCommerce Public License v4.0](https://github.com/nopSolutions/nopCommerce/blob/release-5.00.2/LICENSE.md) combines AGPLv3 with additional attribution terms. Preserve upstream attribution. Its source, binaries, database, commercial plugins and catalog assets are independently licensed and outside the proposed MIT grant. Dependencies also retain their own licenses.
+1. Verify the private bundle checksum and refs, inspect the exact inventory and coordinate with any other clones. If the remote or local refs change before the approved operation, refresh the backup and inventory.
+2. Restore a new disposable mirror from the private bundle. Use the private email-only mailmap prepared from the affected metadata and the verified noreply identity. Email-only entries preserve author and committer names. Exclude the old remote-tracking ref from the new publication refs. Keep it intact in the protected backup.
+3. After approval, obtain a maintained version of [git-filter-repo](https://github.com/newren/git-filter-repo) in the isolated environment and check the following options against its [documentation](https://github.com/newren/git-filter-repo/blob/main/Documentation/git-filter-repo.txt). The tool was not available locally during preparation. The intended operation in the disposable clone is:
 
-No project `LICENSE` file or license declaration will be added until the owner approves the license and copyright attribution. The proposal grants no license for third-party material. Check institutional or contributor ownership obligations before licensing the project.
+   ```text
+   git filter-repo --mailmap <private-map-path> --preserve-commit-hashes --preserve-commit-encoding --prune-empty never --prune-degenerate never --replace-refs delete-no-add
+   ```
+
+   Preserve the commit-map privately. Here `--preserve-commit-hashes` retains references to old hashes in commit messages; rewritten commit object IDs still change. The intended rewrite changes email metadata and the necessary parent references. It keeps commit messages, trees, names, timestamps and parent topology. Do not run this operation in the active repository.
+4. Validate every original commit against its mapped counterpart. Require an identical tree object ID and byte-for-byte commit message, preserved name and timestamp fields, identical ordered parent mapping and only the intended email substitutions. Verify 15 commits, the intended branch and absence of private email matches across every reachable metadata field, commit message and file blob. No old-history backup or replacement ref should be present in the publication candidate.
+5. Decide whether to replace existing remote history or use a distinct clean publication repository with the original repository staying private. Either decision requires separate approval. The private provenance mapping is necessary because historical test manifests cite original commits. Review those old references in the public-facing documentation and cached GitHub views before making the clean history public; a rewrite cannot recall retained clones or guarantee removal of cached history.
+
+No history rewrite, force push or change in visibility is part of Stage 8.3. See [GitHub's history cleanup guidance](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
+### Secret and personal-information review
+
+The Stage 8.3 baseline scan examined all 14 reachable and reflog-reachable commits, including raw author/committer headers and commit messages, and 109 distinct historical file blobs (107 text and 2 PNG). No known personal email was found in file contents or commit messages. No other unexpected email, credential token pattern, private key marker, embedded URL credential, personal profile path, sensitive database/backup filename or PNG text/EXIF metadata was found. Broad candidates were the synthetic telephone number, an example timestamp and CSS selector constants. Git object integrity checks reported no unreachable objects. The two public-facing images were visually inspected in Stage 8.2. The author's approved name remains visible for attribution.
+
+This was a local pattern-based review of reachable objects and relevant Git configuration, without an independent secret-scanner certification. Raw local reports still contain machine or path metadata and must remain outside publication. Before changing visibility, repeat the scan on the candidate remote including any material added after the backup.
+
+## Project license (L-05)
+
+The copyright holder, Fırat Can, confirmed ownership and the right to license the original automation code and approved the MIT License. The [LICENSE](../LICENSE) uses the standard [MIT text](https://opensource.org/license/mit) and the project's 2026 copyright year. The grant applies to original automation code and associated documentation for which the holder has publication and licensing rights.
+
+The project uses black-box browser automation of a separately installed nopCommerce instance. The release's [nopCommerce Public License v4.0](https://github.com/nopSolutions/nopCommerce/blob/release-5.00.2/LICENSE.md) combines AGPLv3 with additional attribution terms. Preserve upstream attribution. Its source, binaries, database, commercial plugins, catalog assets, third-party report interface elements and dependencies remain subject to their applicable rights and licenses. The project's MIT grant confers no rights to them.
 
 ## Report evidence (L-04)
 
@@ -62,11 +77,11 @@ The source report remains private. Fresh evidence should undergo the same visual
 
 | Item | Status |
 | --- | --- |
-| H-01 — Historic personal commit metadata | Open; owner-approved future noreply configuration and history handling are required. |
+| H-01 — Historic personal commit metadata | Local noreply configured and private backup prepared. History cleanup awaits explicit approval. |
 | H-03 — Reproducibility | Reconstruction documented; clean second-machine validation remains open. |
 | M-05 — Requirement provenance | Documented in [traceability](traceability.md). Unverified business criteria and implementation baselines remain explicitly identified. |
 | L-04 — Public report evidence | Aggregate PNGs prepared; raw reports must stay outside Git. |
-| L-05 — License | MIT proposed; owner approval and copyright attribution required. |
+| L-05 — License | MIT approved and added for the original authorized work; third-party rights remain separate. |
 | Environment limitations | Physical offline operation, reboot rehearsal and full firewall-level server isolation are unverified. |
 | Public GitHub visibility | Pending a final file/history privacy review and explicit owner authorization. |
 
