@@ -234,6 +234,15 @@ Sentetik yinelenen satır denemesinde sepet/favori, checkout ve sipariş detayla
 
 Son salt okunur veritabanı kontrolünde 26 sentetik siparişin tamamı Check / Money Order yönteminde, ödeme beklemede ve ödeme tarihi boş olarak doğrulandı. E-posta kuyruğundaki toplam kayıt, bekleyen kayıt ve sentetik alıcı kayıt sayıları sıfır. Güvenlik kontrolü başarılı ve PostgreSQL süreci aynı kaldı. Yedi bulgunun istenen teknik kapsamı doğrulandı. Sunucu için firewall düzeyinde dış ağ izolasyonu bu aşamanın kapsamında doğrulanmadı.
 
+## Aşama 8.2 — Portföy ve yayın hazırlığı
+
+- README İngilizce olarak proje amacı, 108 vaka kapsamı, test tasarım teknikleri, POM mimarisi, Aşama 8.1 sonuçları ve sınırlamalarla yeniden düzenlendi.
+- H-03 için mevcut izole veritabanından PostgreSQL uyumluluk fonksiyonunun tanımı, uzantılar, loopback ayarları ve ilgili katalog/iş kuralları salt okunur doğrulandı. Kurulumun yeniden oluşturulması [installation.md](installation.md) içinde belgelendi. İkinci temiz bilgisayar kurulumu henüz denenmedi.
+- M-05 için RTM'deki 69 gereksinimin yapılandırma, örnek veri veya proje kabul kriteri kaynağı belirtildi. Uygulamaya özgü gözlemlerin regresyon beklentisi olduğu ayrı sütunda kaydedildi. TC102'nin mevcut uyarı metni iş gereksinimi olarak doğrulanmadı.
+- L-04 için Aşama 8.1'e ait tam Headless Allure raporunun özet ve modül görünümlerinden iki statik PNG hazırlandı. Bireysel test ayrıntıları, makine adı, kullanıcı dizini ve kimlik bilgileri bu görsellere dahil edilmedi. Önceki raporlar yerelde korundu.
+- H-01 ve L-05 için [publication.md](publication.md) dosyasında noreply geçişi, geçmişteki kişisel e-posta metadatasını güvenli biçimde ele alma planı, MIT lisans önerisi ve üçüncü taraf nopCommerce lisansının kapsamı belgelendi. Kalıcı kimlik yapılandırması, geçmiş değişikliği, lisans seçimi ve public geçiş kullanıcı kararını bekliyor.
+- Uygulama ve test kodları değişmedi. Aşama 8.1'e ait 108/108 test kanıtı kullanılmaya devam edildi. Sunucu düzeyinde tam ağ izolasyonu doğrulanmadı.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -256,4 +265,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 8.1 teknik düzeltmeleri ve doğrulamaları tamamlandı. Bekleyen ortam provaları ve sonraki aşama için kullanıcı yönlendirmesi bekleniyor.
+Aşama 8.2 dokümantasyon ve portföy hazırlığı tamamlandı. Kalan yayın engelleri [publication.md](publication.md) içinde listeleniyor. Public geçiş için kullanıcı yönlendirmesi bekleniyor.

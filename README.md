@@ -1,76 +1,84 @@
 # E-Commerce Test Automation
 
-One hundred and eight independent Selenium tests exercise a local nopCommerce 5.00.2 sample store. The suite includes five smoke cases, twenty search and catalog cases, twenty registration, login and session cases, twenty-five shopping cart and wishlist cases, twenty checkout and local order cases, and eighteen additional validation, access control, business rule and state transition cases. Each test opens a fresh Chrome session and closes it even after a failure. Authentication and checkout tests use synthetic credentials and addresses generated at runtime.
+A Python/Selenium UI test automation project for a local nopCommerce 5.00.2 store. The objective is to demonstrate maintainable end-to-end automated testing, requirements traceability, risk-based scenario design, and evidence-driven regression verification.
 
-## Page Object Model (POM)
+nopCommerce is the independently developed third-party application under test. This repository contains the automation project and its documentation. The store distribution, its database, and its assets are obtained and configured separately.
 
-The tests use Page Objects to keep Selenium selectors and page interactions in one place. Assertions stay in the test modules.
+## Test scope and results
 
-| File | Responsibility |
+The suite contains **108 uniquely identified test cases (TC001–TC108)** across seven test modules. Each case uses a fresh Chrome session. Synthetic customers and orders are created when required.
+
+| Area | Test IDs | Cases |
+| --- | --- | ---: |
+| Storefront smoke | TC001–TC005 | 5 |
+| Product search | TC006–TC013 | 8 |
+| Catalog, filters and sorting | TC014–TC025 | 12 |
+| Registration, login and sessions | TC026–TC045 | 20 |
+| Cart, pricing and wishlist | TC046–TC070 | 25 |
+| Checkout and offline orders | TC071–TC090 | 20 |
+| Extended validation, authorization and state transitions | TC091–TC108 | 18 |
+| **Total** | **TC001–TC108** | **108** |
+
+### Recorded validation
+
+The Stage 8.1 run was verified on the configured Windows workstation. It uses the Stage 8.1 validated automation snapshot.
+
+| Run | Passed | Failed | Elapsed |
+| --- | ---: | ---: | ---: |
+| Initial targeted Headless | 17 | 5 | 181.74 s |
+| Retried targeted Headless | 22 | 0 | 230.41 s |
+| Full Headless | **108** | **0** | 846.76 s |
+| Representative Slow (TC064) | 1 | 0 | 28.65 s |
+
+The initial five order tests stopped at a safety check because the store process had an unexpected outbound HTTPS connection. The environment was corrected and the tests rerun. Both outcomes are documented in [PROGRESS.md](docs/PROGRESS.md). The elapsed time above is from pytest; Allure displays the span of recorded test execution.
+
+![Allure overview showing 108 passing cases](docs/images/allure-overview.png)
+
+[View the Allure suite breakdown](docs/images/allure-suites.png). Both PNGs are screenshots of the recorded full Headless Allure report, limited to aggregate views and visually checked for personal information. Raw Allure results, executable HTML reports, browser screenshots and failure traces remain local.
+
+## Test design
+
+| Technique | Example coverage |
 | --- | --- |
-| `pages/base_page.py` | Shared visibility wait, highlighting, clicks, input, notifications and monetary parsing |
-| `pages/home_page.py` | Storefront, featured products and navigation |
-| `pages/product_page.py` | Product details, cart and wishlist actions |
-| `pages/login_page.py` | Login form and validation |
-| `pages/registration_page.py` | Registration form, validation and completion |
-| `pages/account_page.py` | Protected customer information, password change and order history navigation |
-| `pages/change_password_page.py` | Password change form and validation |
-| `pages/shopping_list_page.py` | Shared product rows, quantity handling and removal |
-| `pages/cart_page.py` | Cart updates, totals and checkout entry |
-| `pages/wishlist_page.py` | Wishlist updates and selected-item transfer to cart |
-| `pages/checkout_page.py` | Checkout prerequisites, address steps, shipping, local payment and summary |
-| `pages/order_page.py` | Completion, customer order history, authorization checks, order details and cancellation |
-| `pages/catalog_page.py` | Shared catalog products and empty results |
-| `pages/search_page.py` | Search validation |
-| `pages/category_page.py` | Category navigation, filters and sorting |
-| `tests/conftest.py` | Browser lifecycle, home fixture, run options and failure reports |
-| `tests/test_smoke.py` | TC001–TC005 smoke scenarios |
-| `tests/test_search.py` | TC006–TC013 search scenarios |
-| `tests/test_catalog.py` | TC014–TC025 category, filter and sorting scenarios |
-| `tests/test_auth.py` | TC026–TC045 registration, login and session scenarios |
-| `tests/test_shopping.py` | TC046–TC070 cart addition, quantity, removal, pricing and wishlist scenarios |
-| `tests/test_checkout.py` | TC071–TC090 checkout, addresses, shipping, offline payment and order verification |
-| `tests/test_extended.py` | TC091–TC108 additional validation, access controls, tier pricing and state transitions |
-| `scripts/Assert-CheckoutSafety.ps1` | Read-only verification of the running store, its database sessions, offline payment and email configuration |
-| `tests/store_safety.py` | Common fail-closed preflight invoked by the browser fixture and before order confirmation or cancellation |
+| Boundary Value Analysis (BVA) | Search minimum length; password lengths 5–7 and 63–65; MacBook quantity limits |
+| Equivalence Partitioning (EP) | Valid, invalid, empty, duplicate and unauthorized inputs or identities |
+| Decision Table Testing | One-unit price and three configured speaker price tiers |
+| State Transition Testing | Password replacement, guest cart merge, checkout recovery and order cancellation |
 
-The `home` fixture opens the storefront and returns a `HomePage`. Navigation methods create the destination Page Object with the same Chrome session and optional Highlighter.
+The [test case catalog](docs/TEST_CASES.md) specifies the preconditions, expected outcomes and design technique of each case. The [requirements traceability matrix](docs/traceability.md) maps 69 project requirements to all 108 cases and distinguishes configuration-backed rules, sample data, project acceptance criteria and observed regression baselines.
 
-## Run on the configured Windows workstation
+## Architecture
 
-Open PowerShell in the repository. Start the store and leave that terminal open.
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-Store.ps1
+```mermaid
+flowchart TD
+    T["pytest test modules · TC001–TC108"] --> F["conftest.py · browser and home fixtures"]
+    F --> S["store_safety.py · fail-closed preflight"]
+    S --> P["PowerShell · local database and socket checks"]
+    F --> B["Chrome WebDriver · fresh session"]
+    T --> O["Page Objects · pages/"]
+    O --> C["BasePage · explicit waits and interactions"]
+    C --> B
+    B --> N["Local nopCommerce 5.00.2"]
+    N --> D["Isolated PostgreSQL · nop_qa"]
+    P --> D
+    T --> R["Allure and pytest-html · results and failure evidence"]
 ```
 
-The launcher starts PostgreSQL 18 if needed and checks a SQL query before launching the store. Wait for the [storefront](http://localhost:8090/) to load. Use a second terminal for one of the following commands.
+| Component | Responsibility |
+| --- | --- |
+| `tests/test_*.py` | Scenarios, assertions, parameterization and stable case IDs |
+| `tests/conftest.py`, `tests/store_safety.py` | Browser lifecycle, safety gate, failure evidence and Slow mode |
+| `pages/base_page.py` | Explicit waits, interactions, notifications and monetary parsing |
+| `pages/` | Page Objects for navigation, search, accounts, shopping and order flows |
+| `scripts/` | Isolated store/database startup, safety verification and test execution |
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Headless
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Slow
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Test test_product_details
-```
+**Technology stack:** Python 3.14, Selenium 4.52.0, pytest 9.2.0, Page Object Model, Allure 2.46.2 CLI, allure-pytest 2.16.2, pytest-html 4.2.0, Chrome and PostgreSQL 18.4. Monetary assertions use `Decimal`.
 
-Slow mode outlines each explicitly inspected element in red for 0.7 seconds. WebDriverWait handles readiness in both modes. The runner preserves pytest failures and generates local reports in `allure-report/index.html` and `test-results/report.html`. Each run replaces the current reports. PNG and text evidence for failures remains under `test-results/failures` when Chrome is available.
+## Getting started
 
-For a five-case smoke demonstration that preserves the full-suite reports, use the separate commands in the [presentation guide](docs/PRESENTATION.md).
+The repository expects an already provisioned Windows x64 nopCommerce instance under `%LOCALAPPDATA%\NopSmoke`, with a separate PostgreSQL cluster, the English sample catalog and an account-specific DPAPI database secret. Follow the [installation and reconstruction guide](docs/installation.md) before running the suite on a fresh machine.
 
-The Stage 8.1 verification passed all 108 Headless cases and TC064 in Slow mode. Its local reports are in `test-results/phase8-1-full/` and `test-results/phase8-1-slow/`. The successful targeted run and initial blocked order attempts are preserved separately. Execution details and source manifest identifiers are recorded in [PROGRESS.md](docs/PROGRESS.md).
-
-## Environment
-
-The application and its database are separate from this repository. The launchers assume an existing, user-owned installation under `%LOCALAPPDATA%\NopSmoke` with a PostgreSQL data directory, a Windows x64 store package and a Windows DPAPI-protected database secret. Run them under the account that provisioned the environment. A clone alone does not provision the store.
-
-For authentication testing, use standard registration and disable the `Customer.WelcomeMessage` and `Reminders.RegistrationFollowUp` message templates in the isolated local store. Chrome uses a non-loopback web proxy block, and Selenium Manager runs offline. Separately, `Start-Store.ps1` sets process-local HTTP(S) proxy variables for nopCommerce with loopback bypasses. Restart an existing store process to apply the launcher change. These proxy settings cover clients that honor them. They provide no firewall-level guarantee of server network isolation. Each registration deselects the newsletter option. Test accounts use unique `qa-stage4-...@example.invalid` addresses and randomly generated passwords. These synthetic customer records remain in the local database.
-
-The cart and wishlist scenarios use independent guest sessions and the local sample catalog. The Apple MacBook Pro accepts quantities from 2 to 10,000. The Beats Pill Wireless Speaker is priced at $79.99 for one unit and $19.00 per unit at the two-unit tier. All monetary assertions use `Decimal`.
-
-All test runs require the isolated `nop_qa` store and `Payments.CheckMoneyOrder` as its sole active payment method. The local configuration has PayPal Commerce deactivated, the Send emails scheduled task disabled, and registration, order and reminder templates disabled as specified by the safety script. A shared session fixture checks these prerequisites before the first browser starts. The script verifies the loopback listeners, process identities, isolated cluster PID, configured database target and live store TCP client ports against PostgreSQL sessions in `nop_qa`. Unexpected established outbound connections or an unverifiable database identity stop browser setup. Order confirmation and cancellation repeat the check. The socket check observes active connections at the time of verification. The payment method is automatically selected, as the store bypasses selection when only one method is active. Orders use unique `qa-stage6-order-...@example.invalid` billing emails and synthetic addresses, and remain pending with no payment captured. The local records are preserved for inspection.
-
-The additional coverage completes the adjacent inside password-length boundaries and the speaker pricing decision table. It also exercises credential replacement, cart merging, checkout error recovery, order ownership and cancellation. Stage 7 order tests use unique `qa-stage7-order-...@example.invalid` billing emails and the same offline safety checks. Created orders remain unpaid, including the explicitly cancelled order.
-
-To recreate the test dependencies, use Python 3.14, Chrome, Node.js, npm and Java.
+From the repository root, install the Python and report dependencies. Chrome, a compatible local ChromeDriver, Node.js/npm and Java are required.
 
 ```powershell
 python -m venv .venv
@@ -78,6 +86,40 @@ python -m venv .venv
 npm.cmd ci
 ```
 
-On another workstation, provision a separate [nopCommerce installation](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) with English sample data and the default theme on the same loopback URL. Start it independently before using the test runner. ChromeDriver needs to be available locally before starting the tests.
+Start the provisioned store in a dedicated PowerShell terminal and keep it open.
 
-See the [108 test cases](docs/TEST_CASES.md), [requirements matrix](docs/traceability.md), [installation findings](docs/installation.md) and [project progress](docs/PROGRESS.md).
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Start-Store.ps1
+```
+
+Load the [local storefront](http://localhost:8090/). In a second terminal, verify the environment and run a selected mode.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Assert-CheckoutSafety.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Headless
+# Alternative modes
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Slow
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\Run-Tests.ps1 -Test test_product_details
+```
+
+Slow mode highlights inspected elements for 0.7 seconds. The default runner replaces its current local Allure and pytest-html reports. For isolated report directories and a five-case demonstration, follow the [presentation guide](docs/PRESENTATION.md). Stage 8.1 evidence is stored locally in `test-results/phase8-1-*/`, with source manifests and commit identifiers.
+
+## Safety and limitations
+
+- The shared session fixture gates browser setup on the isolated local store, its matching database sessions, Check / Money Order as the sole active payment method, disabled PayPal and specified email settings. Order confirmation and cancellation repeat the check.
+- Chrome's proxy and offline Selenium Manager reduce external browser traffic. The store launcher separately configures process-local HTTP(S) proxy variables. **Firewall-level server network isolation and physical offline execution have not been verified.** The safety check observes established connections at its execution time.
+- The suite relies on the local English sample catalog, configured quantity/password boundaries, price tiers and shipping rules. Synthetic database records persist between test runs.
+- The documented reconstruction has been derived from the working installation and local evidence. A clean installation on a second computer has not been verified.
+- The pass rate describes the recorded 108-case run. It does not establish a complete product specification, complete security coverage or a measured flakiness rate.
+
+## Project documentation
+
+- [Installation and reconstruction](docs/installation.md)
+- [Test case catalog](docs/TEST_CASES.md)
+- [Requirements traceability](docs/traceability.md)
+- [Development and verification record](docs/PROGRESS.md)
+- [Publication and licensing checklist](docs/publication.md)
+
+## Third-party software and licensing
+
+[nopCommerce 5.00.2](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) is used as a separate application under test and is governed by its [upstream license](https://github.com/nopSolutions/nopCommerce/blob/release-5.00.2/LICENSE.md). Selenium, pytest, Allure and other dependencies retain their respective licenses. The automation project's own license is pending owner approval; see the [publication checklist](docs/publication.md).
