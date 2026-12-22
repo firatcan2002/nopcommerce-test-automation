@@ -252,6 +252,13 @@ Son salt okunur veritabanı kontrolünde 26 sentetik siparişin tamamı Check / 
 - Git bundle, özel mailmap, referans envanteri ve doğrulama bilgileri depodan ayrı, kullanıcının yerel AppData alanında erişimi sınırlandırılmış özel yedek dizininde muhafaza edilmek üzere hazırlandı. Bundle ve mailmap dosyaları ile yerel inceleme raporu Git ignore kapsamına alındı.
 - Testler yeniden çalıştırılmadı, test ve uygulama kodları değişmedi. İkinci bilgisayar kurulumu ve sunucu düzeyinde tam ağ izolasyonu doğrulanmış değildir. Geçmişi değiştirme, force push ve depoyu public yapma işlemleri ayrı kullanıcı onayı bekliyor.
 
+## Aşama 8.6 — Bağımsız portföy yayını hazırlığı
+
+- Temiz yayın adayı bağımsız Git deposundan hazırlandı. Belgelerin mevcut ve tarihsel sürümlerindeki kişisel metadata içeren geçmişe işaret eden commit kimlikleri ilgili geliştirme aşaması açıklamalarıyla değiştirildi.
+- Önceki 15 commit'in mesajları, tarihleri, yazar atıfları ve sıralaması korundu. Yalnızca ilgili Markdown metinleri düzeltildi; MIT lisansı, test kodları ve TC001–TC108 kaynakları aynı kaldı.
+- Portföy yayın notları güncellendi. Rapor kanıtı, Aşama 8.1'de doğrulanan 108/108 Headless ve temsilî Slow koşularına ait. Yeni test koşusu yapılmadı.
+- Özgün geliştirme deposu ve özel Git yedekleri korundu. İkinci temiz bilgisayarda kurulum, fiziksel offline prova ve sunucu düzeyinde tam ağ izolasyonu henüz doğrulanmadı.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -274,4 +281,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 8.3 yerel gizlilik ve lisans hazırlığı tamamlandı. Geçmiş temizleme ve public yayın kararları [publication.md](publication.md) içinde belgeli. Ayrı kullanıcı onayı bekleniyor.
+Aşama 8.6 bağımsız portföy hazırlığı tamamlandı. Yayın notları ve bilinen sınırlamalar [publication.md](publication.md) içinde açıklanıyor.
