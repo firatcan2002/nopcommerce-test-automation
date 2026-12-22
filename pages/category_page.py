@@ -29,12 +29,12 @@ class CategoryPage(CatalogPage):
         return self.notification()
 
     def _current_results(self):
-        return self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, self.RESULTS)))
+        return self.wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, self.RESULTS)))
 
     def _wait_for_refresh(self, previous_results):
         self.wait.until(EC.staleness_of(previous_results))
-        self._current_results()
         self.wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR, self.LOADER)))
+        self._current_results()
 
     def toggle_filter(self, option_id):
         previous_results = self._current_results()

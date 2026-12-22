@@ -27,17 +27,26 @@ class ShoppingListPage(BasePage):
         return f'{self.ROWS}:has({self.NAME}[href="/{slug}"])'
 
     def items(self):
-        self.wait.until(EC.visibility_of_any_elements_located((By.CSS_SELECTOR, f"{self.TABLE}, {self.EMPTY_MESSAGE}")))
-        items = {}
-        for row in self.driver.find_elements(By.CSS_SELECTOR, self.ROWS):
-            if self.highlighter:
-                self.highlighter.mark(self.driver, row)
-            name = row.find_element(By.CSS_SELECTOR, self.NAME).text.strip()
-            quantity = int(row.find_element(By.CSS_SELECTOR, self.QUANTITY).get_attribute("value"))
-            unit_price = parse_price(row.find_element(By.CSS_SELECTOR, self.UNIT_PRICE).text.strip())
-            subtotal = parse_price(row.find_element(By.CSS_SELECTOR, self.SUBTOTAL).text.strip())
-            items[name] = ShoppingItem(quantity, unit_price, subtotal)
-        return items
+        def read_items(driver):
+            rows = driver.find_elements(By.CSS_SELECTOR, self.ROWS)
+            if not rows:
+                if EC.visibility_of_element_located((By.CSS_SELECTOR, self.EMPTY_MESSAGE))(driver):
+                    return ({},)
+                return False
+            items = {}
+            for row in rows:
+                if self.highlighter:
+                    self.highlighter.mark(driver, row)
+                name = row.find_element(By.CSS_SELECTOR, self.NAME).text.strip()
+                quantity = int(row.find_element(By.CSS_SELECTOR, self.QUANTITY).get_attribute("value"))
+                unit_price = parse_price(row.find_element(By.CSS_SELECTOR, self.UNIT_PRICE).text.strip())
+                subtotal = parse_price(row.find_element(By.CSS_SELECTOR, self.SUBTOTAL).text.strip())
+                if name in items:
+                    raise ValueError(f"Unexpected duplicate shopping-list product: {name}")
+                items[name] = ShoppingItem(quantity, unit_price, subtotal)
+            return (items,)
+
+        return self.wait.until(read_items, message="Expected shopping-list rows or the empty message")[0]
 
     def quantities(self):
         return {name: item.quantity for name, item in self.items().items()}
@@ -52,7 +61,7 @@ class ShoppingListPage(BasePage):
 
     def _wait_for_update(self, previous):
         self.wait.until(EC.staleness_of(previous))
-        self.visible(".page-title h1")
+        self.wait.until(EC.visibility_of_any_elements_located((By.CSS_SELECTOR, f"{self.TABLE}, {self.EMPTY_MESSAGE}")))
 
     def remove(self, slug):
         row = self.visible(self._row_selector(slug))

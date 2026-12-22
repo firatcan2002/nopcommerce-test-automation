@@ -7,7 +7,7 @@ pytestmark = pytest.mark.smoke
 @allure.title("TC001 | Guest opens the storefront")
 def test_homepage(home):
     assert home.is_open()
-    assert home.logo_width() != "0"
+    assert home.logo_width() > 0
     assert home.category_href()
 
 

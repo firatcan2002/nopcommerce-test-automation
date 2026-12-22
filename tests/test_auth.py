@@ -92,6 +92,17 @@ def test_register_required_fields(home):
     assert registration.field_error("ConfirmPassword") == "Password is required."
     assert home.is_guest()
 
+    user = make_user()
+    registration.submit(user.first_name, user.last_name, user.email, "", "")
+    assert registration.field_error("ConfirmPassword") == "Password is required."
+    assert home.is_guest()
+    assert not home.has_authentication_cookie()
+
+    registration.submit(user.first_name, user.last_name, user.email, "", user.password)
+    assert registration.field_error("ConfirmPassword") == "The password and confirmation password do not match."
+    assert home.is_guest()
+    assert not home.has_authentication_cookie()
+
 
 @allure.title("TC032 | Registration rejects mismatched passwords")
 def test_register_password_mismatch(home):

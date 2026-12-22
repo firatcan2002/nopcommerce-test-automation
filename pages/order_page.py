@@ -5,6 +5,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support import expected_conditions as EC
 
 from pages.base_page import BasePage, parse_price
+from pages.shopping_list_page import ShoppingItem
 
 
 class CompletedOrderPage(BasePage):
@@ -72,8 +73,19 @@ class OrderDetailsPage(BasePage):
     def shipping_method(self):
         return self.text(f"{self.ROOT} .shipping-method-info")
 
-    def product_table(self):
-        return self.text(f"{self.ROOT} .data-table")
+    def items(self):
+        selector = f"{self.ROOT} .section.products .data-table tbody tr"
+        self.visible(selector)
+        items = {}
+        for row in self.driver.find_elements(By.CSS_SELECTOR, selector):
+            name = row.find_element(By.CSS_SELECTOR, ".product em a").text.strip()
+            quantity = int(row.find_element(By.CSS_SELECTOR, ".product-quantity").text.strip())
+            price = parse_price(row.find_element(By.CSS_SELECTOR, ".product-unit-price").text.strip())
+            subtotal = parse_price(row.find_element(By.CSS_SELECTOR, ".product-subtotal").text.strip())
+            if name in items:
+                raise ValueError(f"Unexpected duplicate order product: {name}")
+            items[name] = ShoppingItem(quantity, price, subtotal)
+        return items
 
     def cancel_order(self):
         previous = self.visible(f"{self.ROOT} .order-overview")

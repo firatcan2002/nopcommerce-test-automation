@@ -9,7 +9,7 @@ class CartPage(ShoppingListPage):
     def start_checkout(self, accept_terms=True):
         checkbox = self.visible("#termsofservice")
         if checkbox.is_selected() != accept_terms:
-            checkbox.click()
+            self.click("#termsofservice")
         self.click("#checkout")
         return CheckoutPage(self.driver, self.highlighter)
 

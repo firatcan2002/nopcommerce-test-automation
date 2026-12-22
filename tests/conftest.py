@@ -9,6 +9,7 @@ from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
 
 from pages.home_page import HomePage
+from store_safety import assert_safe_store
 
 
 def pytest_addoption(parser):
@@ -29,8 +30,13 @@ class Highlighter:
         driver.execute_script("arguments[0].style.outline = arguments[1]", element, previous)
 
 
+@pytest.fixture(scope="session")
+def local_store_safety():
+    assert_safe_store()
+
+
 @pytest.fixture
-def browser(request, monkeypatch):
+def browser(request, monkeypatch, local_store_safety):
     monkeypatch.setenv("SE_OFFLINE", "true")
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1440,1000")
@@ -62,7 +68,8 @@ def pytest_runtest_makereport(item, call):
     if not report.failed:
         return
 
-    path = Path("test-results/failures")
+    html_path = item.config.getoption("htmlpath")
+    path = Path(html_path).parent / "failures" if html_path else Path("test-results/failures")
     path.mkdir(parents=True, exist_ok=True)
     name = f"{item.originalname or item.name}-{report.when}-{time.time_ns()}"
     message = report.longreprtext

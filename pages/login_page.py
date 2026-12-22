@@ -25,7 +25,7 @@ class LoginPage(BasePage):
         self.fill(self.PASSWORD, password)
         checkbox = self.visible(self.REMEMBER_ME)
         if checkbox.is_selected() != remember:
-            checkbox.click()
+            self.click(self.REMEMBER_ME)
         self.click(self.LOGIN_BUTTON)
 
     def summary_error(self):

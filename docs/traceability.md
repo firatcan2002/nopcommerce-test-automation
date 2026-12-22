@@ -2,7 +2,7 @@
 
 | Requirement | Test | Function | Expected behavior |
 | --- | --- | --- | --- |
-| HOME-01 | TC001 | test_homepage | Root page displays the logo and a linked category |
+| HOME-01 | TC001 | test_homepage | Root page displays a loaded logo with positive natural width and a linked category |
 | LIST-01 | TC002 | test_products | Multiple featured products have visible names and prices |
 | DETAIL-01 | TC003 | test_product_details | Selecting Apple MacBook Pro opens its matching heading and a price |
 | AUTH-01 | TC004 | test_login_page | Login offers email, masked password and an enabled submit button |
@@ -16,7 +16,7 @@
 | FILTER-02 | TC020–TC021 | test_combined_filters, test_incompatible_filters | Combined filters intersect and clearing an incompatible selection restores results |
 | SORT-01 | TC022–TC025 | test_notebook_sorting | Product names and numeric prices sort in both directions |
 | REGISTER-01 | TC026–TC029 | test_register_valid_boundary, test_register_invalid_boundary | Registration accepts the password limits and rejects adjacent invalid lengths |
-| REGISTER-02 | TC030–TC033 | test_register_invalid_email, test_register_required_fields, test_register_password_mismatch, test_register_duplicate_email | Registration validates email, required fields, confirmation and uniqueness |
+| REGISTER-02 | TC030–TC033 | test_register_invalid_email, test_register_required_fields, test_register_password_mismatch, test_register_duplicate_email | Registration validates email, required fields, an isolated missing password, confirmation and email uniqueness |
 | LOGIN-01 | TC034–TC035 | test_login_valid | Correct credentials work with the original or uppercase email |
 | LOGIN-02 | TC036–TC040 | test_login_invalid_password, test_login_unknown_email, test_login_email_validation | Invalid and empty credentials produce validation and preserve guest status |
 | LOGIN-03 | TC041 | test_login_after_failure | Correct credentials succeed after an unsuccessful attempt |
@@ -54,9 +54,9 @@
 | PAYMENT-01 | TC083 | test_offline_payment_method | The sole offline payment method advances to Check / Money Order instructions |
 | CONFIRM-01 | TC084–TC085 | test_checkout_summary_price | Confirmation preserves single-unit and tier-price totals using Decimal |
 | CONFIRM-02 | TC086 | test_checkout_revise_shipping | Shipping can be revised before confirmation and the summary updates |
-| ORDER-01 | TC087–TC088 | test_guest_order_completion, test_registered_order_completion | A guest and registered customer can create distinct pending offline orders |
+| ORDER-01 | TC087–TC088 | test_guest_order_completion, test_registered_order_completion | A guest and registered customer can each create an offline order with a positive matching confirmation and detail number, Pending order status and Pending payment status |
 | ORDER-02 | TC089 | test_order_history | The new registered customer's order history contains their own order |
-| ORDER-03 | TC090 | test_order_details | Offline order details retain pending payment, shipping, items and total |
+| ORDER-03 | TC090 | test_order_details | Offline order details retain the matching order number, pending payment, shipping, exact product rows with quantity, unit price and subtotal, and order total |
 | SEARCH-04 | TC091–TC092 | test_whitespace_search, test_padded_product_search | Search trims input and applies validation or matching to the trimmed term |
 | REGISTER-03 | TC093–TC094 | test_register_whitespace_first_name, test_register_case_variant_duplicate | Whitespace required names and case-variant duplicate emails are rejected |
 | REGISTER-04 | TC095–TC096 | test_registration_inner_password_boundaries | The adjacent inside password lengths of 7 and 63 are accepted |
@@ -73,3 +73,5 @@
 | ORDER-04 | TC108 | test_cancel_pending_offline_order | The owner can cancel a pending offline order while payment remains pending |
 
 The 108 black-box checks cover storefront, catalog, authentication, cart, wishlist, local offline checkout/order workflows, and additional validation and state transitions. Each test's steps, expected results and execution status are recorded in [TEST_CASES.md](TEST_CASES.md).
+
+Stage 8.1 retained the 69 requirement entries and all 108 test identifiers. All 108 cases passed the new Headless verification, and TC064 passed in Slow mode. See [PROGRESS.md](PROGRESS.md) for the new evidence and source manifest.

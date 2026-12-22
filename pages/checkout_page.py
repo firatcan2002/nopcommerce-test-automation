@@ -73,7 +73,7 @@ class CheckoutPage(BasePage):
         self._fill_address("Billing", address)
         checkbox = self.visible("#ShipToSameAddress")
         if checkbox.is_selected() != same_address:
-            checkbox.click()
+            self.click("#ShipToSameAddress")
 
     def continue_billing(self):
         self.click("#billing-buttons-container .new-address-next-step-button")
@@ -143,6 +143,8 @@ class CheckoutPage(BasePage):
             quantity = int(row.find_element(By.CSS_SELECTOR, ".product-quantity").text.strip())
             price = parse_price(row.find_element(By.CSS_SELECTOR, ".product-unit-price").text.strip())
             subtotal = parse_price(row.find_element(By.CSS_SELECTOR, ".product-subtotal").text.strip())
+            if name in items:
+                raise ValueError(f"Unexpected duplicate checkout product: {name}")
             items[name] = ShoppingItem(quantity, price, subtotal)
         return items
 

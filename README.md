@@ -31,7 +31,8 @@ The tests use Page Objects to keep Selenium selectors and page interactions in o
 | `tests/test_shopping.py` | TC046–TC070 cart addition, quantity, removal, pricing and wishlist scenarios |
 | `tests/test_checkout.py` | TC071–TC090 checkout, addresses, shipping, offline payment and order verification |
 | `tests/test_extended.py` | TC091–TC108 additional validation, access controls, tier pricing and state transitions |
-| `scripts/Assert-CheckoutSafety.ps1` | Read-only verification of the isolated checkout payment and email configuration |
+| `scripts/Assert-CheckoutSafety.ps1` | Read-only verification of the running store, its database sessions, offline payment and email configuration |
+| `tests/store_safety.py` | Common fail-closed preflight invoked by the browser fixture and before order confirmation or cancellation |
 
 The `home` fixture opens the storefront and returns a `HomePage`. Navigation methods create the destination Page Object with the same Chrome session and optional Highlighter.
 
@@ -55,15 +56,17 @@ Slow mode outlines each explicitly inspected element in red for 0.7 seconds. Web
 
 For a five-case smoke demonstration that preserves the full-suite reports, use the separate commands in the [presentation guide](docs/PRESENTATION.md).
 
+The Stage 8.1 verification passed all 108 Headless cases and TC064 in Slow mode. Its local reports are in `test-results/phase8-1-full/` and `test-results/phase8-1-slow/`. The successful targeted run and initial blocked order attempts are preserved separately. Execution details and source manifest identifiers are recorded in [PROGRESS.md](docs/PROGRESS.md).
+
 ## Environment
 
 The application and its database are separate from this repository. The launchers assume an existing, user-owned installation under `%LOCALAPPDATA%\NopSmoke` with a PostgreSQL data directory, a Windows x64 store package and a Windows DPAPI-protected database secret. Run them under the account that provisioned the environment. A clone alone does not provision the store.
 
-For authentication testing, use standard registration and disable the `Customer.WelcomeMessage` and `Reminders.RegistrationFollowUp` message templates in the isolated local store. The browser sessions block non-loopback web traffic, and Selenium Manager runs offline. Each registration deselects the newsletter option. Test accounts use unique `qa-stage4-...@example.invalid` addresses and randomly generated passwords. These synthetic customer records remain in the local database.
+For authentication testing, use standard registration and disable the `Customer.WelcomeMessage` and `Reminders.RegistrationFollowUp` message templates in the isolated local store. Chrome uses a non-loopback web proxy block, and Selenium Manager runs offline. Separately, `Start-Store.ps1` sets process-local HTTP(S) proxy variables for nopCommerce with loopback bypasses. Restart an existing store process to apply the launcher change. These proxy settings cover clients that honor them. They provide no firewall-level guarantee of server network isolation. Each registration deselects the newsletter option. Test accounts use unique `qa-stage4-...@example.invalid` addresses and randomly generated passwords. These synthetic customer records remain in the local database.
 
 The cart and wishlist scenarios use independent guest sessions and the local sample catalog. The Apple MacBook Pro accepts quantities from 2 to 10,000. The Beats Pill Wireless Speaker is priced at $79.99 for one unit and $19.00 per unit at the two-unit tier. All monetary assertions use `Decimal`.
 
-Checkout testing requires the isolated `nop_qa` store and `Payments.CheckMoneyOrder` as its sole active payment method. The local configuration has PayPal Commerce deactivated, the Send emails scheduled task disabled, and the order-placed, order-cancelled and pending-order reminder templates disabled. The safety script checks these prerequisites before checkout tests and again before order confirmation. The payment method is automatically selected, as the store bypasses selection when only one method is active. Orders use unique `qa-stage6-order-...@example.invalid` billing emails and synthetic addresses, and remain pending with no payment captured. The local records are preserved for inspection.
+All test runs require the isolated `nop_qa` store and `Payments.CheckMoneyOrder` as its sole active payment method. The local configuration has PayPal Commerce deactivated, the Send emails scheduled task disabled, and registration, order and reminder templates disabled as specified by the safety script. A shared session fixture checks these prerequisites before the first browser starts. The script verifies the loopback listeners, process identities, isolated cluster PID, configured database target and live store TCP client ports against PostgreSQL sessions in `nop_qa`. Unexpected established outbound connections or an unverifiable database identity stop browser setup. Order confirmation and cancellation repeat the check. The socket check observes active connections at the time of verification. The payment method is automatically selected, as the store bypasses selection when only one method is active. Orders use unique `qa-stage6-order-...@example.invalid` billing emails and synthetic addresses, and remain pending with no payment captured. The local records are preserved for inspection.
 
 The additional coverage completes the adjacent inside password-length boundaries and the speaker pricing decision table. It also exercises credential replacement, cart merging, checkout error recovery, order ownership and cancellation. Stage 7 order tests use unique `qa-stage7-order-...@example.invalid` billing emails and the same offline safety checks. Created orders remain unpaid, including the explicitly cancelled order.
 

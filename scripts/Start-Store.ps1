@@ -10,12 +10,26 @@ $env:ASPNETCORE_URLS = 'http://127.0.0.1:8090'
 $env:ASPNETCORE_ENVIRONMENT = 'Production'
 $secret = Get-Content "$state\storedb.dpapi" -Raw | ConvertTo-SecureString
 $old = $env:PGPASSWORD
+$previousProxy = @{}
+$proxySettings = @{
+    HTTP_PROXY = 'http://127.0.0.1:1'
+    HTTPS_PROXY = 'http://127.0.0.1:1'
+    ALL_PROXY = 'http://127.0.0.1:1'
+    NO_PROXY = 'localhost,127.0.0.1,::1'
+}
 Push-Location $store
 try {
     $env:PGPASSWORD = [Net.NetworkCredential]::new('', $secret).Password
+    foreach ($name in $proxySettings.Keys) {
+        $previousProxy[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
+        [Environment]::SetEnvironmentVariable($name, $proxySettings[$name], 'Process')
+    }
     & .\Nop.Web.exe
     if ($LASTEXITCODE) { throw 'Store process exited with an error.' }
 } finally {
     $env:PGPASSWORD = $old
+    foreach ($name in $previousProxy.Keys) {
+        [Environment]::SetEnvironmentVariable($name, $previousProxy[$name], 'Process')
+    }
     Pop-Location
 }

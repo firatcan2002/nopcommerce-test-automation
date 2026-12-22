@@ -1,8 +1,5 @@
-import os
-import subprocess
 from dataclasses import replace
 from decimal import Decimal
-from pathlib import Path
 from secrets import token_hex
 from uuid import uuid4
 
@@ -11,6 +8,7 @@ import pytest
 
 from pages.checkout_page import CheckoutAddress
 from pages.shopping_list_page import ShoppingItem
+from store_safety import assert_safe_store
 
 
 HTC = "htc-smartphone"
@@ -20,21 +18,6 @@ SPEAKER_NAME = "Beats Pill Wireless Speaker"
 ADDED = ("success", "The product has been added to your shopping cart")
 LOCAL_PAYMENT = "Check / Money Order"
 SHIPPING_OPTIONS = {name: Decimal("0.00") for name in ("Ground", "Next Day Air", "2nd Day Air")}
-
-
-def assert_safe_checkout():
-    script = Path(__file__).resolve().parents[1] / "scripts" / "Assert-CheckoutSafety.ps1"
-    environment = {name: value for name, value in os.environ.items() if name.upper() != "PSMODULEPATH"}
-    result = subprocess.run(
-        ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-        capture_output=True, text=True, timeout=30, env=environment,
-    )
-    assert result.returncode == 0, result.stderr or result.stdout
-
-
-@pytest.fixture(scope="module", autouse=True)
-def checkout_safety():
-    assert_safe_checkout()
 
 
 def synthetic_address(order=False):
@@ -85,7 +68,7 @@ def reach_confirmation(checkout, address, shipping="Ground"):
 
 
 def place_local_order(checkout):
-    assert_safe_checkout()
+    assert_safe_store()
     completed = checkout.confirm_local_order()
     assert completed.success_message() == "Your order has been successfully processed!"
     return completed
@@ -255,22 +238,27 @@ def test_guest_order_completion(home):
     checkout, address = guest_checkout(home, order=True)
     reach_confirmation(checkout, address)
     completed = place_local_order(checkout)
-    assert int(completed.order_number()) > 0
+    number = completed.order_number()
+    assert int(number) > 0
     details = completed.open_details()
+    assert details.order_number() == number
     assert address.email in details.billing()
+    assert "Order Status: Pending" in details.overview().splitlines()
     assert "Payment Status: Pending" in details.payment()
     assert home.open_cart().quantities() == {}
 
 
-@allure.title("TC088 | Registered customer completes a local order with a unique number")
+@allure.title("TC088 | Registered customer completes a local order with a matching order number")
 def test_registered_order_completion(home):
     checkout, address = registered_checkout(home, order=True)
     reach_confirmation(checkout, address, shipping="Next Day Air")
     completed = place_local_order(checkout)
     number = completed.order_number()
+    assert int(number) > 0
     details = completed.open_details()
     assert details.order_number() == number
     assert address.email in details.billing()
+    assert "Order Status: Pending" in details.overview().splitlines()
     assert "Payment Status: Pending" in details.payment()
     assert "Shipping Method: Next Day Air" in details.shipping_method()
     assert details.total() == Decimal("245.00")
@@ -295,12 +283,14 @@ def test_order_details(home):
     reach_confirmation(checkout, address, shipping="2nd Day Air")
     assert checkout.summary_amount("order-total") == Decimal("490.00")
     completed = place_local_order(checkout)
+    number = completed.order_number()
     details = completed.open_details()
+    assert details.order_number() == number
     assert "Order Status: Pending" in details.overview()
     assert "Payment Method: Check / Money Order" in details.payment()
     assert "Payment Status: Pending" in details.payment()
     assert "Shipping Method: 2nd Day Air" in details.shipping_method()
     assert "Shipping Status: Not yet shipped" in details.shipping_method()
     assert address.street in details.billing() and address.street in details.shipping()
-    assert HTC_NAME in details.product_table()
+    assert details.items() == {HTC_NAME: ShoppingItem(2, Decimal("245.00"), Decimal("490.00"))}
     assert details.total() == Decimal("490.00")

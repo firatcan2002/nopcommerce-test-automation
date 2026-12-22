@@ -201,6 +201,39 @@ Tam Headless koşusu 626,59 saniyede tamamlandı. Allure ve pytest-html raporlar
 - Yalnızca TC001–TC005 Headless modunda çalıştırıldı. 19,60 saniyede 5 başarılı, 0 başarısız ve 103 test seçim dışı. Allure ve pytest-html sunum raporları `test-results/presentation-smoke/` altında doğrulandı. Önceki 108 testin ana Allure/HTML raporları ve ham Allure sonuçları SHA-256 ile karşılaştırıldı ve aynı kaldı.
 - Başlatma, durdurma, smoke, rapor açma ve kullanıcı tarafından uygulanacak yeniden başlatma/çevrimdışı kontrol adımları [PRESENTATION.md](PRESENTATION.md) dosyasına kaydedildi. Mağaza çalışır durumda bırakıldı.
 
+## Aşama 8.1 — Bağımsız SDET incelemesi düzeltmeleri
+
+`FINAL_REVIEW.md` incelemesindeki H-02, M-08, M-01, M-02, M-03, M-04 ve M-06 ele alındı. Test kimlikleri TC001–TC108 olarak korundu.
+
+| Bulgu | Uygulanan değişiklik |
+| --- | --- |
+| H-02 | Ortak oturum kapsamlı güvenlik fixture'ı tüm Chrome oturumlarından önce çalışıyor. Ödeme veya e-posta güvenliği doğrulanamazsa tarayıcı kurulumu hata veriyor. Sipariş onayı ve iptali kontrolü tekrarlıyor. |
+| M-08 | Mağaza ve PostgreSQL dinleyicileri, yürütülebilir dosya yolları, izole küme PID'si, uygulamanın bağlantı hedefi ve canlı TCP istemci portları `pg_stat_activity` ile eşleştiriliyor. Beklenmeyen etkin çıkış bağlantısı da hata oluşturuyor. |
+| M-01 | Sepet, favori, checkout ve sipariş detayları aynı isimli birden fazla ürün satırını hata olarak bildiriyor. Boş sepet/favori için açık boş durum mesajı bekleniyor. |
+| M-02 | TC087 ve TC088 pozitif ve iki ekranda eşleşen sipariş numarasını, ayrıca sipariş ve ödeme durumlarını doğruluyor. TC088'deki benzersizlik iddiası kaldırıldı. |
+| M-03 | TC031 geçerli sentetik kimlikle iki ayrı eksik parola denemesini doğruluyor. Yerel uygulamada boş parola ve dolu onay alanı eşleşme hatasını, iki boş alan ise onay alanında zorunluluk hatasını veriyor. |
+| M-04 | TC090 sipariş numarasını ve tam ürün satırı kümesini miktar, birim fiyat, satır toplamı ve genel toplamla birlikte doğruluyor. |
+| M-06 | Tıklama için görünürlük, etkinlik ve tıklamayı engelleyen katman kontrolü; geçersizleşen DOM öğeleri için yeniden bulma; logo için tamamlanmış yükleme ve pozitif doğal genişlik beklemesi eklendi. |
+
+İlk hedefli Headless koşusunda 17 vaka başarılı, beş sipariş vakası güvenlik kontrolünde başarısız oldu (181,74 saniye). nopCommerce sürecinin loopback dışında 443 numaralı porta kurduğu HTTPS bağlantısı nedeniyle kontrol sipariş onayını durdurdu. Bağlantının amacı belirlenmedi. Raporlar `test-results/phase8-1-targeted/` altında korundu. İlk denemenin kaynak manifesti SHA-256 değeri `0B3388F9B347DA140C45E9DDFED4ABA8B9349AE3DAC10A097C41202C740CF844`.
+
+`Start-Store.ps1` yalnızca mağaza sürecine uygulanan HTTP(S) proxy değişkenleri ve loopback istisnalarıyla güncellendi. Mevcut mağaza süreci yeniden başlatıldı. İlk başlatıcı çağrısında Windows PowerShell modül yolu uyumsuzluğu yaşandı, alt süreç için modül yolu temizlendiğinde başlatma ve güvenlik kontrolü başarılı oldu. İzole PostgreSQL dinleyici PID'si değişmedi. Chrome proxy ayarı bağımsız olarak korundu. Sunucu HTTP istemcisinin proxy'yi kullanması ve kontrol anındaki soket gözlemi, firewall düzeyinde ağ izolasyonu garantisi sağlamıyor.
+
+Sentetik yinelenen satır denemesinde sepet/favori, checkout ve sipariş detaylarının üçünün de yinelenen satırları reddettiği doğrulandı. Yanlış PostgreSQL istemci portuyla yapılan kontrollü negatif denemede güvenlik sorgusu hata verdi. Bu kontroller gerçek mağaza ayarlarını değiştirmedi.
+
+İkinci hedefli Headless koşusu 22 başarılı, 0 başarısız, 86 seçim dışı vaka ile 230,41 saniyede tamamlandı. Raporlar `test-results/phase8-1-targeted-retry/` altında. Her yeni yürütmenin `source-manifest.txt` dosyası test edilen Python, PowerShell ve bağımlılık/config dosyalarının Git blob kimliklerini içeriyor. İkinci hedefli koşunun kaynak manifesti SHA-256 değeri `4B84DC8E6F504E04AC1EC7BFDFFD13A53006A9D00ACB0A1CAC4EDA967C750C4C`.
+
+| Doğrulama | Başarılı | Başarısız | Süre | Rapor dizini |
+| --- | ---: | ---: | ---: | --- |
+| İlk hedefli Headless | 17 | 5 | 181,74 sn | `test-results/phase8-1-targeted/` |
+| İkinci hedefli Headless | 22 | 0 | 230,41 sn | `test-results/phase8-1-targeted-retry/` |
+| Tam Headless | 108 | 0 | 846,76 sn | `test-results/phase8-1-full/` |
+| TC064 Slow | 1 | 0 | 28,65 sn | `test-results/phase8-1-slow/` |
+
+İkinci hedefli, tam Headless ve Slow koşularının kaynak manifestleri birebir aynı. Her dizindeki ham Allure, oluşturulan Allure ve pytest-html sonuçları karşılaştırıldı. Tam koşuda TC001–TC108 tekil ve başarılı. Aşama 7 ana raporları, ham Allure sonuçları ve sunum raporlarından toplam 582 dosyanın SHA-256 değerleri tekrar karşılaştırıldı ve değişmedi.
+
+Son salt okunur veritabanı kontrolünde 26 sentetik siparişin tamamı Check / Money Order yönteminde, ödeme beklemede ve ödeme tarihi boş olarak doğrulandı. E-posta kuyruğundaki toplam kayıt, bekleyen kayıt ve sentetik alıcı kayıt sayıları sıfır. Güvenlik kontrolü başarılı ve PostgreSQL süreci aynı kaldı. Yedi bulgunun istenen teknik kapsamı doğrulandı. Sunucu için firewall düzeyinde dış ağ izolasyonu bu aşamanın kapsamında doğrulanmadı.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -223,4 +256,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 7 tamamlandı. Bekleyen ortam provaları ve sonraki aşama için kullanıcı yönlendirmesi bekleniyor.
+Aşama 8.1 teknik düzeltmeleri ve doğrulamaları tamamlandı. Bekleyen ortam provaları ve sonraki aşama için kullanıcı yönlendirmesi bekleniyor.

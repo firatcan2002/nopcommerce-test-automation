@@ -20,7 +20,7 @@ class RegistrationPage(BasePage):
         self.fill(self.CONFIRM_PASSWORD, confirm_password)
         newsletter = self.visible(self.NEWSLETTER)
         if newsletter.is_selected():
-            newsletter.click()
+            self.click(self.NEWSLETTER)
         self.click(self.REGISTER_BUTTON)
 
     def field_error(self, field_name):

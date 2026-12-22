@@ -39,7 +39,13 @@ class HomePage(BasePage):
         return urlsplit(self.driver.current_url).path == "/"
 
     def logo_width(self):
-        return self.visible(self.LOGO).get_attribute("naturalWidth")
+        self.visible(self.LOGO)
+
+        def loaded_width(driver):
+            logo = driver.find_element(By.CSS_SELECTOR, self.LOGO)
+            return logo.get_property("naturalWidth") if logo.get_property("complete") else False
+
+        return self.wait.until(loaded_width, message="Expected a successfully loaded storefront logo")
 
     def category_href(self):
         return self.visible(self.CATEGORY_LINK).get_attribute("href")
@@ -58,7 +64,7 @@ class HomePage(BasePage):
     def open_macbook(self):
         link = self.visible(self.MACBOOK_LINK)
         name = link.text.strip()
-        link.click()
+        self.click(self.MACBOOK_LINK)
         return name, ProductPage(self.driver, self.highlighter)
 
     def open_login(self):

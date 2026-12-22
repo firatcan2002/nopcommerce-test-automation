@@ -11,7 +11,8 @@ from pages.checkout_page import CheckoutAddress
 from pages.login_page import LoginPage
 from pages.order_page import OrderHistoryPage
 from pages.shopping_list_page import ShoppingItem
-from test_checkout import assert_safe_checkout, place_local_order, reach_confirmation
+from store_safety import assert_safe_store
+from test_checkout import place_local_order, reach_confirmation
 
 
 CART_SUCCESS = ("success", "The product has been added to your shopping cart")
@@ -57,11 +58,6 @@ def create_order(home):
     assert "Order Status: Pending" in details.overview()
     assert "Payment Status: Pending" in details.payment()
     return details
-
-
-@pytest.fixture(scope="module", autouse=True)
-def safe_local_store():
-    assert_safe_checkout()
 
 
 @allure.title("TC091 | A whitespace-only search is rejected after trimming")
@@ -243,7 +239,7 @@ def test_checkout_billing_error_recovery(home):
 def test_cancel_pending_offline_order(home):
     details = create_order(home)
     number = details.order_number()
-    assert_safe_checkout()
+    assert_safe_store()
     assert details.cancel_order() == "Are you sure?"
     assert details.order_number() == number
     assert "Order Status: Cancelled" in details.overview()
