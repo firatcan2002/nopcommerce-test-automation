@@ -34,4 +34,4 @@ npm.cmd ci
 
 On another workstation, provision a separate [nopCommerce installation](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) with English sample data and the default theme on the same loopback URL. Start it independently before using the test runner. ChromeDriver needs to be available locally for offline runs.
 
-See the [requirements matrix](docs/traceability.md) and [installation findings](docs/installation.md).
+See the [requirements matrix](docs/traceability.md), [installation findings](docs/installation.md) and [project progress](docs/PROGRESS.md).
