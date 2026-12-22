@@ -1,6 +1,8 @@
 import re
+from urllib.parse import urlsplit
 
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 
 from pages.base_page import BasePage, parse_price
 
@@ -18,6 +20,12 @@ class CompletedOrderPage(BasePage):
 
 
 class OrderHistoryPage(BasePage):
+    def open(self):
+        self.driver.get("http://localhost:8090/order/history")
+
+    def empty_message(self):
+        return self.text(".order-list-page .no-data")
+
     def order_numbers(self):
         self.visible(".order-list-page .order-item")
         return [re.search(r"Order number:\s*(\d+)", item.text, re.IGNORECASE).group(1)
@@ -30,6 +38,17 @@ class OrderHistoryPage(BasePage):
 
 class OrderDetailsPage(BasePage):
     ROOT = ".order-details-page"
+
+    def path(self):
+        return urlsplit(self.driver.current_url).path
+
+    def open_path(self, path):
+        if not re.fullmatch(r"/orderdetails/\d+", path):
+            raise ValueError("Expected a local order details path.")
+        self.driver.get("http://localhost:8090" + path)
+
+    def is_displayed(self):
+        return any(element.is_displayed() for element in self.driver.find_elements(By.CSS_SELECTOR, self.ROOT))
 
     def order_number(self):
         return re.search(r"Order #\s*(\d+)", self.overview(), re.IGNORECASE).group(1)
@@ -55,3 +74,13 @@ class OrderDetailsPage(BasePage):
 
     def product_table(self):
         return self.text(f"{self.ROOT} .data-table")
+
+    def cancel_order(self):
+        previous = self.visible(f"{self.ROOT} .order-overview")
+        self.click("#cancel_order")
+        alert = self.wait.until(EC.alert_is_present())
+        message = alert.text
+        alert.accept()
+        self.wait.until(EC.staleness_of(previous))
+        self.visible(f"{self.ROOT} .order-overview")
+        return message

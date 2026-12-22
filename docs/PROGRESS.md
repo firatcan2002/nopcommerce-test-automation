@@ -13,7 +13,8 @@
 - `tests/conftest.py` bağımsız Chrome oturumlarını, çalıştırma seçeneklerini, `home` fixture'ını ve hata eklerini yönetiyor. Test tarayıcısında loopback dışı web trafiği engelleniyor ve Selenium Manager çevrimdışı çalışıyor.
 - `ShoppingListPage` sepet ve favori satırlarını, miktarları ve silmeyi ortak yönetiyor. `CartPage` otomatik miktar güncellemesini ve toplamları, `WishlistPage` seçimli aktarımı ve favori güncellemelerini yönetiyor. Parasal değerler `Decimal` olarak okunuyor.
 - `CheckoutPage` tek sayfalı checkout adımlarını, adresleri, kargoyu ve ödeme özetini yönetiyor. `CompletedOrderPage`, `OrderHistoryPage` ve `OrderDetailsPage` sipariş sonrası doğrulamaları içeriyor.
-- `tests/test_smoke.py`, `tests/test_search.py`, `tests/test_catalog.py`, `tests/test_auth.py`, `tests/test_shopping.py` ve `tests/test_checkout.py` toplam 90 senaryoyu içeriyor.
+- `ChangePasswordPage` parola değiştirme ve doğrulama akışını, `OrderDetailsPage` sipariş iptalini ve ayrıntıya erişim kontrolünü kapsıyor.
+- `tests/test_smoke.py`, `tests/test_search.py`, `tests/test_catalog.py`, `tests/test_auth.py`, `tests/test_shopping.py`, `tests/test_checkout.py` ve `tests/test_extended.py` toplam 108 senaryoyu içeriyor.
 
 ## Tamamlanan aşamalar
 
@@ -27,6 +28,7 @@
 - TC001–TC045 için İngilizce [test vaka kataloğu](TEST_CASES.md) oluşturuldu ve README bağlantısı eklendi. Senaryolar, önkoşullar, adımlar, beklenen sonuçlar ve test tasarım teknikleri mevcut kodlardan çıkarıldı. Yürütme durumları kayıtlı 45 başarılı Headless sonucu ve TC042 Slow sonucu ile eşleştirildi.
 - Aşama 5 — Sepet ve favoriler için 25 yeni test eklendi. Toplam 70 Headless test ve temsilî TC064 Slow koşusu doğrulandı. Test vaka kataloğu ve RTM TC070'e kadar güncellendi.
 - Aşama 6 — Checkout, adres, kargo, yerel çevrimdışı ödeme ve sipariş doğrulaması için 20 yeni test eklendi. Toplam 90 Headless test ve temsilî TC086 Slow koşusu doğrulandı. Test vaka kataloğu ve RTM TC090'a kadar güncellendi.
+- Aşama 7 — Ek negatif, sınır, erişim, iş kuralı ve durum geçişi kontrolleri için 18 yeni test eklendi. Toplam 108 Headless test ve temsilî TC100 Slow koşusu doğrulandı. Test vaka kataloğu ve RTM TC108'e kadar güncellendi.
 
 ## Doğrulanmış test sonuçları
 
@@ -152,6 +154,45 @@ Tam Headless koşusu 536,34 saniyede tamamlandı. Allure ve pytest-html raporlar
 
 Son salt okunur veritabanı kontrolünde dört tam koşu siparişi, iki hedefli doğrulama siparişi ve bir inceleme siparişi bulundu. Yedi sentetik siparişin tamamı `Payments.CheckMoneyOrder` ile oluşturulmuş, sipariş ve ödeme durumları beklemede, ödeme tarihi boş. Başlangıçtaki beş siparişle birlikte veritabanında 12 sipariş var. Bekleyen e-posta kuyruğu, sentetik adreslere ait e-posta ve haber bülteni kayıtları sıfır. Son yerel ödeme ve e-posta güvenlik kontrolü başarılı.
 
+## Aşama 7 kapsam analizi ve senaryo tasarımı
+
+Aşama 6 checkout ve sipariş otomasyonu doğrulanmıştı. Önceki 90 testin vaka kataloğu ve RTM eşlemesi incelenerek yeni girdi bölümleri, sipariş sahipliği, miktar kurallarının farklı giriş noktaları ve tamamlanmamış durum geçişleri seçildi.
+
+| Grup | Test kimlikleri | Adet | Kapsam boşluğu ve teknik |
+| --- | --- | ---: | --- |
+| Girdi doğrulama ve sınır değerler | TC091–TC096 | 6 | Aramada yalnız boşluk ve kenar boşlukları, boşluk içeren ad, büyük harfli mükerrer e-posta (EP). Önceki 5/6 ve 64/65 parola sınırlarını tamamlayan 7 ve 63 (BVA). |
+| Geçersiz kullanıcı işlemleri ve erişim | TC097–TC100 | 4 | Misafir sipariş geçmişine erişim, yeni müşterinin boş geçmişi, başka müşterinin yerel siparişine yetkisiz erişim ve mevcut parolanın yanlış olması (EP). |
+| Sepet ve iş kuralları | TC101–TC104 | 4 | Ürün detayından ilk eklemede minimum altı miktar (BVA), negatif sepet miktarı (EP) ve 5/10 adetlik fiyat kademeleri (Decision Table). |
+| Oturum, durum geçişleri ve toparlanma | TC105–TC108 | 4 | Başarılı parola değişimiyle eski parolanın geçersizleşmesi, misafir sepetinin girişte birleşmesi, hatalı e-posta düzeltildikten sonra checkout ve bekleyen yerel siparişin iptali (State Transition Testing). |
+
+Yerel salt okunur ayar kontrolünde parola sınırları 6–64, Apple MacBook Pro satın alma minimumu iki ve Beats Pill Wireless Speaker fiyat kademeleri 2/5/10 olarak doğrulandı. Form incelemesinde arama teriminin kenar boşlukları temizleniyor, sadece boşluk girildiğinde uzunluk uyarısı gösteriliyor, zorunlu ad alanı boşlukla doldurulamıyor ve büyük harfli mükerrer e-posta reddediliyor. Sipariş geçmişi misafire giriş yönlendirmesi yapıyor ve yeni müşteride `No orders` gösteriyor. Başka kayıtlı müşterinin izole inceleme siparişi detayına erişim giriş sayfasına yönlendirildi. Geçersiz mevcut parola `Old password doesn't match` hatasını gösteriyor. Negatif sepet miktarı satırı değiştirmiyor. Misafir ve kayıtlı sepetin aynı ürün adedi birleşiyor, kendi bekleyen yerel siparişinin iptali `Are you sure?` onayından sonra `Cancelled` durumuna geçiyor. İptal edilen siparişin ödeme durumu beklemede kalıyor.
+
+### Hoparlör fiyat karar tablosu
+
+| Adet koşulu | Birim fiyat ($) | Temsili doğrulama |
+| --- | ---: | --- |
+| 1 | 79,99 | TC061 |
+| 2–4 | 19,00 | TC062 |
+| 5–9 | 17,00 | TC103 |
+| 10 ve üzeri (ürünün geçerli miktar aralığında) | 15,00 | TC104 |
+
+PayPal devre dışı ve Check / Money Order tek etkin yöntem olarak kaldı. Aşama 7 siparişleri `qa-stage7-order-...@example.invalid` adresleriyle ayrıldı ve sipariş oluşturma/iptal öncesinde mevcut salt okunur güvenlik kontrolü kullanıldı. İnceleme siparişleri ayrı `qa-stage7-probe-...` adresleriyle oluşturuldu. Ön incelemede iki kez bildirim çubuğu tamamen kapanmadan çıkışa tıklama denemesi Selenium tıklama hatası verdi; parola değişiminde POM mevcut bildirim kapatma ve görünmezlik beklemesini kullanıyor. İnceleme siparişlerinden biri beklemede kaldı, diğeri başarıyla iptal edildi. Uygulamanın belirtilen iş kurallarına aykırı davranışı gözlenmedi; negatif miktar uyarısı metni mevcut mağaza davranışı olarak kaydedildi.
+
+Altı hedefli Headless kontrol 56,97 saniyede, yanlış mevcut parola senaryosu TC100 Slow modunda 27,66 saniyede başarılı oldu. Raporlar `test-results/phase7-check/report.html` ve `test-results/phase7-slow/report.html` konumlarına yazıldı. Salt okunur veritabanı kontrolünde Aşama 7'ye ait dört test siparişi (iki hedefli, iki tam koşu) ile iki inceleme siparişi bulundu. Bu altı siparişin üçü beklemede ve üçü iptal edilmiş, ödeme durumlarının tamamı beklemede ve ödeme tarihleri boş. Aşama 6'ya ait 11 sentetik sipariş de beklemede. Yerel olmayan ödeme yöntemi, ödenmiş sentetik sipariş, bekleyen e-posta, sentetik e-posta ve haber bülteni kayıtları sıfır. Son güvenlik kontrolü başarılı.
+
+### Aşama 7 doğrulaması
+
+| Grup | Başarılı | Başarısız |
+| --- | ---: | ---: |
+| Mevcut TC001–TC090 | 90 | 0 |
+| Girdi doğrulama ve sınır değerler | 6 | 0 |
+| Geçersiz kullanıcı işlemleri ve erişim | 4 | 0 |
+| Sepet ve iş kuralları | 4 | 0 |
+| Oturum, durum geçişleri ve toparlanma | 4 | 0 |
+| Toplam | 108 | 0 |
+
+Tam Headless koşusu 626,59 saniyede tamamlandı. Allure ve pytest-html raporlarında 108 başarılı test ve TC001–TC108 kimliklerinin tekilliği doğrulandı. Ayrı TC100 Slow ve altı hedefli Headless raporu da başarılı. Önceki 90 test dosyası ve tarayıcı izolasyonu korundu. Uygulama iş kurallarına aykırı bir sonuç saptanmadığı için hata kaydı açılması gerekmedi.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -174,4 +215,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 6 tamamlandı. Bekleyen ortam provaları ve sonraki özellik grubu için kullanıcı yönlendirmesi bekleniyor. Gelecek aşamaların gereksinimleri, RTM ve test tasarım teknikleri kullanıcı yönlendirmesiyle genişletilecek.
+Aşama 7 tamamlandı. Bekleyen ortam provaları ve sonraki aşama için kullanıcı yönlendirmesi bekleniyor.

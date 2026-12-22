@@ -57,5 +57,19 @@
 | ORDER-01 | TC087–TC088 | test_guest_order_completion, test_registered_order_completion | A guest and registered customer can create distinct pending offline orders |
 | ORDER-02 | TC089 | test_order_history | The new registered customer's order history contains their own order |
 | ORDER-03 | TC090 | test_order_details | Offline order details retain pending payment, shipping, items and total |
+| SEARCH-04 | TC091–TC092 | test_whitespace_search, test_padded_product_search | Search trims input and applies validation or matching to the trimmed term |
+| REGISTER-03 | TC093–TC094 | test_register_whitespace_first_name, test_register_case_variant_duplicate | Whitespace required names and case-variant duplicate emails are rejected |
+| REGISTER-04 | TC095–TC096 | test_registration_inner_password_boundaries | The adjacent inside password lengths of 7 and 63 are accepted |
+| ACCESS-01 | TC097 | test_guest_order_history_access | Guest access to order history redirects to login |
+| ACCESS-02 | TC098 | test_new_customer_empty_order_history | A new customer does not inherit an order history |
+| ACCESS-03 | TC099 | test_other_customer_order_access | A different authenticated customer is denied access to a synthetic order owner's details |
+| PASSWORD-01 | TC100 | test_change_password_wrong_current_password | An incorrect current password is rejected and the existing credential remains usable |
+| CART-13 | TC101 | test_add_below_minimum_quantity | Product detail addition rejects an invalid MacBook quantity |
+| CART-14 | TC102 | test_negative_cart_quantity | Negative quantity update preserves the existing cart line |
+| PRICE-05 | TC103–TC104 | test_higher_speaker_price_tier | Five- and ten-unit speaker quantities apply their corresponding local price tiers |
+| PASSWORD-02 | TC105 | test_change_password_state_transition | A valid password change invalidates the old credential and accepts the new one |
+| SESSION-04 | TC106 | test_guest_cart_merges_on_login | Guest cart quantities merge with the registered account's cart at login |
+| ADDRESS-03 | TC107 | test_checkout_billing_error_recovery | Correcting a malformed billing email allows checkout to proceed |
+| ORDER-04 | TC108 | test_cancel_pending_offline_order | The owner can cancel a pending offline order while payment remains pending |
 
-The 90 black-box checks cover storefront, catalog, authentication, cart, wishlist and local offline checkout/order workflows. Each test's steps, expected results and execution status are recorded in [TEST_CASES.md](TEST_CASES.md).
+The 108 black-box checks cover storefront, catalog, authentication, cart, wishlist, local offline checkout/order workflows, and additional validation and state transitions. Each test's steps, expected results and execution status are recorded in [TEST_CASES.md](TEST_CASES.md).
