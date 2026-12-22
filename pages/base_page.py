@@ -21,5 +21,11 @@ class BasePage:
     def click(self, selector):
         self.visible(selector).click()
 
+    def fill(self, selector, value):
+        field = self.visible(selector)
+        field.clear()
+        if value:
+            field.send_keys(value)
+
     def text(self, selector):
         return self.visible(selector).text.strip()

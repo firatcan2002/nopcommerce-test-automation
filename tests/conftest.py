@@ -30,9 +30,13 @@ class Highlighter:
 
 
 @pytest.fixture
-def browser(request):
+def browser(request, monkeypatch):
+    monkeypatch.setenv("SE_OFFLINE", "true")
     options = webdriver.ChromeOptions()
     options.add_argument("--window-size=1440,1000")
+    options.add_argument("--disable-background-networking")
+    options.add_argument("--proxy-server=http://127.0.0.1:1")
+    options.add_argument("--proxy-bypass-list=localhost;127.0.0.1;[::1]")
     options.page_load_strategy = "eager"
     if request.config.getoption("--headless"):
         options.add_argument("--headless=new")

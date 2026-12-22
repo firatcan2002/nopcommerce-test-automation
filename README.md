@@ -1,6 +1,6 @@
 # E-Commerce Test Automation
 
-Twenty-five independent Selenium tests exercise a local nopCommerce 5.00.2 sample store as a guest. The suite includes five smoke cases and twenty search, category, filter and sorting cases. Each test opens a fresh Chrome session and closes it even after a failure. No test submits credentials or places an order.
+Forty-five independent Selenium tests exercise a local nopCommerce 5.00.2 sample store. The suite includes five smoke cases, twenty search and catalog cases, and twenty registration, login and session cases. Each test opens a fresh Chrome session and closes it even after a failure. Authentication tests use synthetic credentials generated at runtime.
 
 ## Page Object Model (POM)
 
@@ -8,10 +8,12 @@ The tests use Page Objects to keep Selenium selectors and page interactions in o
 
 | File | Responsibility |
 | --- | --- |
-| `pages/base_page.py` | Shared visibility wait, highlighting, clicks and text reads |
+| `pages/base_page.py` | Shared visibility wait, highlighting, clicks, input and text reads |
 | `pages/home_page.py` | Storefront, featured products and navigation |
 | `pages/product_page.py` | Product details |
-| `pages/login_page.py` | Login form |
+| `pages/login_page.py` | Login form and validation |
+| `pages/registration_page.py` | Registration form, validation and completion |
+| `pages/account_page.py` | Protected customer information page |
 | `pages/cart_page.py` | Shopping cart |
 | `pages/catalog_page.py` | Shared catalog products and empty results |
 | `pages/search_page.py` | Search validation |
@@ -20,6 +22,7 @@ The tests use Page Objects to keep Selenium selectors and page interactions in o
 | `tests/test_smoke.py` | TC001–TC005 smoke scenarios |
 | `tests/test_search.py` | TC006–TC013 search scenarios |
 | `tests/test_catalog.py` | TC014–TC025 category, filter and sorting scenarios |
+| `tests/test_auth.py` | TC026–TC045 registration, login and session scenarios |
 
 The `home` fixture opens the storefront and returns a `HomePage`. Navigation methods create the destination Page Object with the same Chrome session and optional Highlighter.
 
@@ -45,6 +48,8 @@ Slow mode outlines each explicitly inspected element in red for 0.7 seconds. Web
 
 The application and its database are separate from this repository. The launchers assume an existing, user-owned installation under `%LOCALAPPDATA%\NopSmoke` with a PostgreSQL data directory, a Windows x64 store package and a Windows DPAPI-protected database secret. Run them under the account that provisioned the environment. A clone alone does not provision the store.
 
+For authentication testing, use standard registration and disable the `Customer.WelcomeMessage` and `Reminders.RegistrationFollowUp` message templates in the isolated local store. The browser sessions block non-loopback web traffic, and Selenium Manager runs offline. Each registration deselects the newsletter option. Test accounts use unique `qa-stage4-...@example.invalid` addresses and randomly generated passwords. These synthetic customer records remain in the local database.
+
 To recreate the test dependencies, use Python 3.14, Chrome, Node.js, npm and Java.
 
 ```powershell
@@ -53,6 +58,6 @@ python -m venv .venv
 npm.cmd ci
 ```
 
-On another workstation, provision a separate [nopCommerce installation](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) with English sample data and the default theme on the same loopback URL. Start it independently before using the test runner. ChromeDriver needs to be available locally for offline runs.
+On another workstation, provision a separate [nopCommerce installation](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) with English sample data and the default theme on the same loopback URL. Start it independently before using the test runner. ChromeDriver needs to be available locally before starting the tests.
 
 See the [requirements matrix](docs/traceability.md), [installation findings](docs/installation.md) and [project progress](docs/PROGRESS.md).
