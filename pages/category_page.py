@@ -24,6 +24,10 @@ class CategoryPage(CatalogPage):
         self.click(f'{self.SUBCATEGORY_LINK}[href="/{slug}"]')
         return CategoryPage(self.driver, self.highlighter)
 
+    def add_to_cart(self, slug):
+        self.click(f'.product-item:has(.product-title a[href="/{slug}"]) .product-box-add-to-cart-button')
+        return self.notification()
+
     def _current_results(self):
         return self.wait.until(EC.presence_of_element_located((By.CSS_SELECTOR, self.RESULTS)))
 

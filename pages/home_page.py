@@ -11,6 +11,7 @@ from pages.login_page import LoginPage
 from pages.product_page import ProductPage
 from pages.registration_page import RegistrationPage
 from pages.search_page import SearchPage
+from pages.wishlist_page import WishlistPage
 
 
 class HomePage(BasePage):
@@ -27,6 +28,7 @@ class HomePage(BasePage):
     LOGOUT_LINK = ".ico-logout"
     AUTH_COOKIE = ".Nop.Authentication"
     CART_LINK = ".ico-cart"
+    WISHLIST_LINK = ".ico-wishlist"
     SEARCH_INPUT = "#small-searchterms"
     SEARCH_BUTTON = "#small-search-box-form button[type='submit']"
 
@@ -94,6 +96,14 @@ class HomePage(BasePage):
     def open_cart(self):
         self.click(self.CART_LINK)
         return CartPage(self.driver, self.highlighter)
+
+    def open_wishlist(self):
+        self.click(self.WISHLIST_LINK)
+        return WishlistPage(self.driver, self.highlighter)
+
+    def open_product(self, slug):
+        self.driver.get(self.URL + slug)
+        return ProductPage(self.driver, self.highlighter)
 
     def search(self, query):
         self.fill(self.SEARCH_INPUT, query)

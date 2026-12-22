@@ -1,8 +1,6 @@
-from decimal import Decimal
-
 from selenium.webdriver.common.by import By
 
-from pages.base_page import BasePage
+from pages.base_page import BasePage, parse_price
 
 
 class CatalogPage(BasePage):
@@ -30,7 +28,7 @@ class CatalogPage(BasePage):
         for card in self._product_cards():
             name = card.find_element(By.CSS_SELECTOR, self.PRODUCT_NAME).text.strip()
             price = card.find_element(By.CSS_SELECTOR, self.PRODUCT_PRICE).text.strip()
-            products.append((name, Decimal(price.removeprefix("$").replace(",", ""))))
+            products.append((name, parse_price(price)))
         return products
 
     def no_results_message(self):

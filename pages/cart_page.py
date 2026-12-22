@@ -1,8 +1,28 @@
-from pages.base_page import BasePage
+from pages.base_page import parse_price
+from pages.shopping_list_page import ShoppingListPage
 
 
-class CartPage(BasePage):
+class CartPage(ShoppingListPage):
     EMPTY_MESSAGE = ".shopping-cart-page .order-summary-content .no-data"
 
-    def empty_message(self):
-        return self.text(self.EMPTY_MESSAGE)
+    def update_quantity(self, slug, quantity):
+        previous = self._replace_quantity(slug, quantity)
+        self._wait_for_update(previous)
+
+    def quantity_error(self, slug):
+        return self.text(f"{self._row_selector(slug)} .message-error")
+
+    def subtotal(self):
+        return self._total_value("order-subtotal")
+
+    def shipping(self):
+        return self._total_value("shipping-cost")
+
+    def tax(self):
+        return self._total_value("tax-value")
+
+    def total(self):
+        return self._total_value("order-total")
+
+    def _total_value(self, row_class):
+        return parse_price(self.text(f".cart-total .{row_class} .value-summary"))

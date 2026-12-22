@@ -11,7 +11,8 @@
 - `CatalogPage` ortak ürün listesi ve boş sonuç işlemlerini içeriyor. `SearchPage` arama doğrulamasını, `CategoryPage` kategori geçişlerini, filtreleri ve sıralamayı yönetiyor. AJAX güncellemeleri için eski sonuç elemanının DOM'dan kaldırılması ve yeni sonuçların hazır olması bekleniyor.
 - `RegistrationPage`, `LoginPage` ve `AccountPage` kayıt, giriş doğrulamaları ve hesap bilgilerini yönetiyor. `HomePage` oturum durumunu, çıkış ve hesap bağlantılarını kapsıyor.
 - `tests/conftest.py` bağımsız Chrome oturumlarını, çalıştırma seçeneklerini, `home` fixture'ını ve hata eklerini yönetiyor. Test tarayıcısında loopback dışı web trafiği engelleniyor ve Selenium Manager çevrimdışı çalışıyor.
-- `tests/test_smoke.py`, `tests/test_search.py`, `tests/test_catalog.py` ve `tests/test_auth.py` toplam 45 senaryoyu içeriyor.
+- `ShoppingListPage` sepet ve favori satırlarını, miktarları ve silmeyi ortak yönetiyor. `CartPage` otomatik miktar güncellemesini ve toplamları, `WishlistPage` seçimli aktarımı ve favori güncellemelerini yönetiyor. Parasal değerler `Decimal` olarak okunuyor.
+- `tests/test_smoke.py`, `tests/test_search.py`, `tests/test_catalog.py`, `tests/test_auth.py` ve `tests/test_shopping.py` toplam 70 senaryoyu içeriyor.
 
 ## Tamamlanan aşamalar
 
@@ -23,6 +24,7 @@
 - Aşama 3 — Ürün arama, kategori navigasyonu, filtreleme ve sıralama için 20 yeni test eklendi. Beş smoke testiyle birlikte 25 test doğrulandı.
 - Aşama 4 — Kullanıcı kaydı, giriş, oturum yönetimi ve çıkış için 20 yeni test eklendi. Mevcut 25 testle birlikte tam koşu doğrulandı.
 - TC001–TC045 için İngilizce [test vaka kataloğu](TEST_CASES.md) oluşturuldu ve README bağlantısı eklendi. Senaryolar, önkoşullar, adımlar, beklenen sonuçlar ve test tasarım teknikleri mevcut kodlardan çıkarıldı. Yürütme durumları kayıtlı 45 başarılı Headless sonucu ve TC042 Slow sonucu ile eşleştirildi.
+- Aşama 5 — Sepet ve favoriler için 25 yeni test eklendi. Toplam 70 Headless test ve temsilî TC064 Slow koşusu doğrulandı. Test vaka kataloğu ve RTM TC070'e kadar güncellendi.
 
 ## Doğrulanmış test sonuçları
 
@@ -86,6 +88,36 @@ Tam koşu 177,31 saniyede tamamlandı. Allure ve pytest-html raporlarında 45 ba
 
 Slow modunda TC042 kayıt, giriş ve oturum geçişleriyle 26,12 saniyede ayrıca başarılı oldu. Ayrı rapor `test-results/phase4-slow/report.html` konumunda. Bu ek koşuyla 13 aşama 4 hesabı oluştu; form ön incelemesinde de bir sentetik deneme hesabı oluşturuldu. Son veritabanı kontrolünde sentetik adreslere ait e-posta kuyruğu ve haber bülteni kayıtları sıfırdı.
 
+## Aşama 5 senaryo tasarımı
+
+| Grup | Test kimlikleri | Adet | Teknik / beklenen davranış |
+| --- | --- | ---: | --- |
+| Sepete ürün ekleme | TC046–TC051 | 6 | Varsayılan ve seçilen miktar, katalog üzerinden ekleme, tekrar ekleme, farklı ürünler ve zorunlu hediye kartı alanları boşken reddetme (EP). |
+| Miktar ve güncelleme | TC052–TC057 | 6 | MacBook miktar sınırları 1/2/3 ve 10.000/10.001 (BVA), sıfır ile satır silme (EP). |
+| Sepetten silme | TC058–TC060 | 3 | İki farklı üründen birini silme, son ürünü silme ve çok adetli satırın tamamını kaldırma. |
+| Fiyat ve toplam | TC061–TC064 | 4 | Tek adet fiyatı, iki adetlik kademeli fiyat (BVA), farklı satırların ara toplamı ve miktar değişiminden sonra toplamın yeniden hesaplanması. |
+| Favoriler | TC065–TC070 | 6 | Ekleme, tekrar ekleme, miktar güncelleme, silme, seçili ürünü miktarıyla aktarma ve seçimsiz aktarım uyarısı (EP). |
+
+Beklentiler yerel mağazanın UI davranışları ve `nop_qa` veritabanındaki salt okunur ürün kurallarıyla doğrulandı. Apple MacBook Pro minimum iki, maksimum 10.000 adet kabul ediyor. Sepet güncellemesinde sınır dışı pozitif miktar reddedilip eski miktar korunuyor, sıfır ise satırı kaldırıyor. Beats Pill Wireless Speaker tek birim için 79,99 dolar, iki birimden başlayan fiyat kademesinde birim başına 19,00 dolar. Misafir sepetinde başlangıçta gösterilen vergi ve kargo sıfır. Favoriden sepete aktarılan seçili satır favorilerden kaldırılıyor, seçilmemiş satırlar korunuyor. Bu kurallar üzerinden gerçek pozitif ve negatif senaryolar seçildi. Hediye kartı eksik bilgi ile eklenemediğinden negatif ekleme için gerçek doğrulama kullanıldı.
+
+### Aşama 5 doğrulaması
+
+| Grup | Başarılı | Başarısız |
+| --- | ---: | ---: |
+| Mevcut TC001–TC045 | 45 | 0 |
+| Sepete ürün ekleme | 6 | 0 |
+| Miktar ve güncelleme | 6 | 0 |
+| Sepetten silme | 3 | 0 |
+| Fiyat ve toplam | 4 | 0 |
+| Favoriler | 6 | 0 |
+| Toplam | 70 | 0 |
+
+Nihai Headless koşusu 317,08 saniyede tamamlandı. Allure ve pytest-html raporlarında 70 başarılı test ve TC001–TC070 kimliklerinin tekilliği doğrulandı. TC064 Slow koşusu 17,54 saniyede geçti ve ayrı raporu `test-results/phase5-slow-final/report.html` konumunda.
+
+İlk Slow denemesi bildirim çubuğu sepet bağlantısını kapattığı için, ikinci deneme ise toplamların dinamik DOM yenilemesi sırasında Selenium öğesinin geçersizleşmesi nedeniyle başarısız oldu. İki rapor `test-results/phase5-slow/report.html` ve `test-results/phase5-slow-verified/report.html` konumlarında korunuyor. POM bildirimi okuduktan sonra kapatacak ve görünürlük beklemesi Highlighter sırasında yenilenen öğeyi tekrar bulacak şekilde düzeltildi. İlk Headless koşusu bu düzeltme için durduruldu ve tam koşu yeniden yapıldı. Mevcut test dosyaları ile tarayıcının dış ağ izolasyon ayarları korundu. Sentetik adreslere ait e-posta kuyruğu ve bülten kayıtları sıfır olarak doğrulandı.
+
+İlk mağaza erişiminde zaman aşımı yaşandığı için yalnızca izole NopSmoke başlatıcısı yeniden çalıştırıldı. PostgreSQL yerel kümesinde otomatik kurtarma tamamlandı ve mağaza yeniden erişilebilir oldu.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -108,4 +140,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 4 tamamlandı. Bekleyen ortam provaları ve sonraki özellik grubu için kullanıcı yönlendirmesi bekleniyor. Gelecek aşamaların gereksinimleri, RTM ve test tasarım teknikleri kullanıcı yönlendirmesiyle genişletilecek.
+Aşama 5 tamamlandı. Bekleyen ortam provaları ve sonraki özellik grubu için kullanıcı yönlendirmesi bekleniyor. Gelecek aşamaların gereksinimleri, RTM ve test tasarım teknikleri kullanıcı yönlendirmesiyle genişletilecek.
