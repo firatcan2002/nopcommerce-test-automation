@@ -2,6 +2,22 @@
 
 Five independent Selenium smoke tests exercise a local nopCommerce 5.00.2 sample store as a guest. Each test opens a fresh Chrome session and closes it even after a failure. No test submits credentials or places an order.
 
+## Page Object Model (POM)
+
+The five smoke tests use Page Objects to keep Selenium selectors and page interactions in one place. Assertions stay in `tests/test_smoke.py`.
+
+| File | Responsibility |
+| --- | --- |
+| `pages/base_page.py` | Shared visibility wait, highlighting, clicks and text reads |
+| `pages/home_page.py` | Storefront, featured products and navigation |
+| `pages/product_page.py` | Product details |
+| `pages/login_page.py` | Login form |
+| `pages/cart_page.py` | Shopping cart |
+| `tests/conftest.py` | Browser lifecycle, home fixture, run options and failure reports |
+| `tests/test_smoke.py` | TC001–TC005 smoke scenarios |
+
+The `home` fixture opens the storefront and returns a `HomePage`. Navigation methods create the destination Page Object with the same Chrome session and optional Highlighter.
+
 ## Run on the configured Windows workstation
 
 Open PowerShell in the repository. Start the store and leave that terminal open.

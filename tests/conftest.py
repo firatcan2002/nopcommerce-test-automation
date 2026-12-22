@@ -7,9 +7,8 @@ import pytest
 import pytest_html
 from selenium import webdriver
 from selenium.common.exceptions import WebDriverException
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+
+from pages.home_page import HomePage
 
 
 def pytest_addoption(parser):
@@ -46,30 +45,11 @@ def browser(request):
 
 
 @pytest.fixture
-def wait(browser):
-    return WebDriverWait(browser, 20)
-
-
-@pytest.fixture
-def visible(browser, wait, request):
+def home(browser, request):
     highlighter = Highlighter() if request.config.getoption("--slow") else None
-
-    def find(selector):
-        element = wait.until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, selector)),
-            message=f"Expected visible element: {selector}",
-        )
-        if highlighter:
-            highlighter.mark(browser, element)
-        return element
-
-    return find
-
-
-@pytest.fixture
-def home(browser):
-    browser.get("http://localhost:8090/")
-    return browser
+    page = HomePage(browser, highlighter)
+    page.open()
+    return page
 
 
 @pytest.hookimpl(hookwrapper=True)
