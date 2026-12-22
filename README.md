@@ -1,6 +1,6 @@
 # E-Commerce Test Automation
 
-Seventy independent Selenium tests exercise a local nopCommerce 5.00.2 sample store. The suite includes five smoke cases, twenty search and catalog cases, twenty registration, login and session cases, and twenty-five shopping cart and wishlist cases. Each test opens a fresh Chrome session and closes it even after a failure. Authentication tests use synthetic credentials generated at runtime.
+Ninety independent Selenium tests exercise a local nopCommerce 5.00.2 sample store. The suite includes five smoke cases, twenty search and catalog cases, twenty registration, login and session cases, twenty-five shopping cart and wishlist cases, and twenty checkout and local order cases. Each test opens a fresh Chrome session and closes it even after a failure. Authentication and checkout tests use synthetic credentials and addresses generated at runtime.
 
 ## Page Object Model (POM)
 
@@ -13,10 +13,12 @@ The tests use Page Objects to keep Selenium selectors and page interactions in o
 | `pages/product_page.py` | Product details, cart and wishlist actions |
 | `pages/login_page.py` | Login form and validation |
 | `pages/registration_page.py` | Registration form, validation and completion |
-| `pages/account_page.py` | Protected customer information page |
+| `pages/account_page.py` | Protected customer information and order history navigation |
 | `pages/shopping_list_page.py` | Shared product rows, quantity handling and removal |
-| `pages/cart_page.py` | Cart updates and totals |
+| `pages/cart_page.py` | Cart updates, totals and checkout entry |
 | `pages/wishlist_page.py` | Wishlist updates and selected-item transfer to cart |
+| `pages/checkout_page.py` | Checkout prerequisites, address steps, shipping, local payment and summary |
+| `pages/order_page.py` | Completion, customer order history and order details |
 | `pages/catalog_page.py` | Shared catalog products and empty results |
 | `pages/search_page.py` | Search validation |
 | `pages/category_page.py` | Category navigation, filters and sorting |
@@ -26,6 +28,8 @@ The tests use Page Objects to keep Selenium selectors and page interactions in o
 | `tests/test_catalog.py` | TC014–TC025 category, filter and sorting scenarios |
 | `tests/test_auth.py` | TC026–TC045 registration, login and session scenarios |
 | `tests/test_shopping.py` | TC046–TC070 cart addition, quantity, removal, pricing and wishlist scenarios |
+| `tests/test_checkout.py` | TC071–TC090 checkout, addresses, shipping, offline payment and order verification |
+| `scripts/Assert-CheckoutSafety.ps1` | Read-only verification of the isolated checkout payment and email configuration |
 
 The `home` fixture opens the storefront and returns a `HomePage`. Navigation methods create the destination Page Object with the same Chrome session and optional Highlighter.
 
@@ -55,6 +59,8 @@ For authentication testing, use standard registration and disable the `Customer.
 
 The cart and wishlist scenarios use independent guest sessions and the local sample catalog. The Apple MacBook Pro accepts quantities from 2 to 10,000. The Beats Pill Wireless Speaker is priced at $79.99 for one unit and $19.00 per unit at the two-unit tier. All monetary assertions use `Decimal`.
 
+Checkout testing requires the isolated `nop_qa` store and `Payments.CheckMoneyOrder` as its sole active payment method. The local configuration has PayPal Commerce deactivated, the Send emails scheduled task disabled, and the order-placed, order-cancelled and pending-order reminder templates disabled. The safety script checks these prerequisites before checkout tests and again before order confirmation. The payment method is automatically selected, as the store bypasses selection when only one method is active. Orders use unique `qa-stage6-order-...@example.invalid` billing emails and synthetic addresses, and remain pending with no payment captured. The local records are preserved for inspection.
+
 To recreate the test dependencies, use Python 3.14, Chrome, Node.js, npm and Java.
 
 ```powershell
@@ -65,4 +71,4 @@ npm.cmd ci
 
 On another workstation, provision a separate [nopCommerce installation](https://github.com/nopSolutions/nopCommerce/releases/tag/release-5.00.2) with English sample data and the default theme on the same loopback URL. Start it independently before using the test runner. ChromeDriver needs to be available locally before starting the tests.
 
-See the [70 test cases](docs/TEST_CASES.md), [requirements matrix](docs/traceability.md), [installation findings](docs/installation.md) and [project progress](docs/PROGRESS.md).
+See the [90 test cases](docs/TEST_CASES.md), [requirements matrix](docs/traceability.md), [installation findings](docs/installation.md) and [project progress](docs/PROGRESS.md).

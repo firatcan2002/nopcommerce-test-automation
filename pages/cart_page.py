@@ -1,9 +1,21 @@
 from pages.base_page import parse_price
+from pages.checkout_page import CheckoutPage
 from pages.shopping_list_page import ShoppingListPage
 
 
 class CartPage(ShoppingListPage):
     EMPTY_MESSAGE = ".shopping-cart-page .order-summary-content .no-data"
+
+    def start_checkout(self, accept_terms=True):
+        checkbox = self.visible("#termsofservice")
+        if checkbox.is_selected() != accept_terms:
+            checkbox.click()
+        self.click("#checkout")
+        return CheckoutPage(self.driver, self.highlighter)
+
+    def open_checkout_url(self):
+        self.driver.get("http://localhost:8090/checkout")
+        return CheckoutPage(self.driver, self.highlighter)
 
     def update_quantity(self, slug, quantity):
         previous = self._replace_quantity(slug, quantity)

@@ -12,7 +12,8 @@
 - `RegistrationPage`, `LoginPage` ve `AccountPage` kayıt, giriş doğrulamaları ve hesap bilgilerini yönetiyor. `HomePage` oturum durumunu, çıkış ve hesap bağlantılarını kapsıyor.
 - `tests/conftest.py` bağımsız Chrome oturumlarını, çalıştırma seçeneklerini, `home` fixture'ını ve hata eklerini yönetiyor. Test tarayıcısında loopback dışı web trafiği engelleniyor ve Selenium Manager çevrimdışı çalışıyor.
 - `ShoppingListPage` sepet ve favori satırlarını, miktarları ve silmeyi ortak yönetiyor. `CartPage` otomatik miktar güncellemesini ve toplamları, `WishlistPage` seçimli aktarımı ve favori güncellemelerini yönetiyor. Parasal değerler `Decimal` olarak okunuyor.
-- `tests/test_smoke.py`, `tests/test_search.py`, `tests/test_catalog.py`, `tests/test_auth.py` ve `tests/test_shopping.py` toplam 70 senaryoyu içeriyor.
+- `CheckoutPage` tek sayfalı checkout adımlarını, adresleri, kargoyu ve ödeme özetini yönetiyor. `CompletedOrderPage`, `OrderHistoryPage` ve `OrderDetailsPage` sipariş sonrası doğrulamaları içeriyor.
+- `tests/test_smoke.py`, `tests/test_search.py`, `tests/test_catalog.py`, `tests/test_auth.py`, `tests/test_shopping.py` ve `tests/test_checkout.py` toplam 90 senaryoyu içeriyor.
 
 ## Tamamlanan aşamalar
 
@@ -25,6 +26,7 @@
 - Aşama 4 — Kullanıcı kaydı, giriş, oturum yönetimi ve çıkış için 20 yeni test eklendi. Mevcut 25 testle birlikte tam koşu doğrulandı.
 - TC001–TC045 için İngilizce [test vaka kataloğu](TEST_CASES.md) oluşturuldu ve README bağlantısı eklendi. Senaryolar, önkoşullar, adımlar, beklenen sonuçlar ve test tasarım teknikleri mevcut kodlardan çıkarıldı. Yürütme durumları kayıtlı 45 başarılı Headless sonucu ve TC042 Slow sonucu ile eşleştirildi.
 - Aşama 5 — Sepet ve favoriler için 25 yeni test eklendi. Toplam 70 Headless test ve temsilî TC064 Slow koşusu doğrulandı. Test vaka kataloğu ve RTM TC070'e kadar güncellendi.
+- Aşama 6 — Checkout, adres, kargo, yerel çevrimdışı ödeme ve sipariş doğrulaması için 20 yeni test eklendi. Toplam 90 Headless test ve temsilî TC086 Slow koşusu doğrulandı. Test vaka kataloğu ve RTM TC090'a kadar güncellendi.
 
 ## Doğrulanmış test sonuçları
 
@@ -118,6 +120,38 @@ Nihai Headless koşusu 317,08 saniyede tamamlandı. Allure ve pytest-html raporl
 
 İlk mağaza erişiminde zaman aşımı yaşandığı için yalnızca izole NopSmoke başlatıcısı yeniden çalıştırıldı. PostgreSQL yerel kümesinde otomatik kurtarma tamamlandı ve mağaza yeniden erişilebilir oldu.
 
+## Aşama 6 senaryo tasarımı
+
+| Grup | Test kimlikleri | Adet | Teknik / beklenen davranış |
+| --- | --- | ---: | --- |
+| Checkout başlangıcı | TC071–TC074 | 4 | Boş sepet, şartlar onayı, misafir ve kayıtlı müşteri geçişleri (EP). |
+| Fatura ve teslimat adresleri | TC075–TC079 | 5 | Zorunlu alanlar, geçersiz e-posta, eksik eyalet, aynı ve ayrı adresler (EP). |
+| Kargo ve ödeme yöntemi | TC080–TC083 | 4 | Üç ücretsiz kargo seçeneği, varsayılan ve alternatif seçimler, tek yerel ödeme yöntemi. |
+| Sipariş özeti ve oluşturma | TC084–TC088 | 5 | Sepetteki hoparlörün 1/2 adet fiyat kademesi (BVA), kargo değişikliği ve misafir/kayıtlı müşteri yerel siparişleri. |
+| Sipariş sonrası | TC089–TC090 | 2 | Kendi sipariş geçmişi, sipariş ve ödeme durumları ile adres, ürün ve toplam doğrulaması. |
+
+Salt okunur ilk incelemede anonim checkout ve tek sayfalı checkout etkin, sepet şartlar onayı zorunlu, kargo sağlayıcısı `Shipping.FixedByWeightByTotal` ve ödeme yöntemleri `Payments.CheckMoneyOrder` ile `Payments.PayPalCommerce` olarak bulundu. PayPal kimlik bilgileri boştu. Check / Money Order eklentisinin çevrimdışı ödeme yöntemi olduğu doğrulandı. Harici ödeme riskini ortadan kaldırmak için yalnızca izole `nop_qa` mağazasında PayPal etkin ödeme listesinden çıkarıldı. Sipariş bildirimleri (OrderPlaced, OrderCancelled), bekleyen sipariş hatırlatmaları ve Send emails zamanlanmış görevi devre dışı bırakıldı. Mevcut kayıt karşılama ve kayıt hatırlatma şablonları da kapalı kaldı. Mağaza yapılandırma önbelleği için yeniden başlatıldı.
+
+Tek ödeme yöntemi olduğunda mağaza ödeme yöntemi seçim ekranını atlayıp Check / Money Order talimatlarına geçiyor. Kargo seçenekleri Ground, Next Day Air ve 2nd Day Air olarak görüntülendi ve üçü de 0,00 dolar. Yerel yöntemle yapılan sentetik inceleme siparişi bekleyen sipariş ve bekleyen ödeme durumunda kaldı. E-posta kuyruğu sıfırdı. `scripts/Assert-CheckoutSafety.ps1` izole kümede ödeme ve e-posta ayarlarını salt okunur doğruluyor. Checkout testleri başlarken ve sipariş onayından önce bu kontrol zorunlu. Siparişler `qa-stage6-order-...@example.invalid` benzersiz müşteri/fatura adresleriyle ayrılıyor ve sentetik kayıtlar inceleme için tutuluyor. Mağazanın gerçek seçim atlama davranışı test edildi; harici ödeme sağlayıcısı için yapay seçim üretilmedi.
+
+İlk form incelemesinde boş adresin tarayıcı uyarısıyla doğrulandığı, sanılan alan içi mesajı vermediği görüldü. Tek ödeme yöntemi nedeniyle ödeme seçim adımı beklemesi de zaman aşımına uğradı. POM gerçek uyarı ve adım atlama davranışına göre oluşturuldu. Güvenlik kontrolünün ilk doğrudan denemesinde Windows PowerShell SQL tanımlayıcılarının tırnaklarını kaldırdı; sorgu standart giriş üzerinden `psql` komutuna aktarılacak şekilde düzeltildi. İlk üç hedefli Headless ve ilk TC086 Slow denemesi ise Python alt sürecinde PowerShell modül yolunun Windows PowerShell ile uyumsuzluğu nedeniyle kurulum hatası verdi. Alt süreç modül yolu varsayılana döndürüldü; `test-results/phase6-check/report.html` ve `test-results/phase6-slow/report.html` ilk hataları içeriyor. Tekrarlanan üç hedefli kontrol 33,66 saniyede, TC086 Slow kontrolü 38,56 saniyede başarılı oldu; raporlar `test-results/phase6-check-verified/report.html` ve `test-results/phase6-slow-verified/report.html` konumlarında.
+
+### Aşama 6 doğrulaması
+
+| Grup | Başarılı | Başarısız |
+| --- | ---: | ---: |
+| Mevcut TC001–TC070 | 70 | 0 |
+| Checkout başlangıcı | 4 | 0 |
+| Fatura ve teslimat adresleri | 5 | 0 |
+| Kargo ve ödeme yöntemi | 4 | 0 |
+| Sipariş özeti ve oluşturma | 5 | 0 |
+| Sipariş sonrası | 2 | 0 |
+| Toplam | 90 | 0 |
+
+Tam Headless koşusu 536,34 saniyede tamamlandı. Allure ve pytest-html raporlarında 90 başarılı test ve TC001–TC090 kimliklerinin tekilliği doğrulandı. Ayrı TC086 Slow raporu başarılı, ilk kurulum hatalarının raporları korunuyor. Mevcut 70 testin dosyaları ve dış ağ izolasyonu sağlayan tarayıcı ayarları değişmedi.
+
+Son salt okunur veritabanı kontrolünde dört tam koşu siparişi, iki hedefli doğrulama siparişi ve bir inceleme siparişi bulundu. Yedi sentetik siparişin tamamı `Payments.CheckMoneyOrder` ile oluşturulmuş, sipariş ve ödeme durumları beklemede, ödeme tarihi boş. Başlangıçtaki beş siparişle birlikte veritabanında 12 sipariş var. Bekleyen e-posta kuyruğu, sentetik adreslere ait e-posta ve haber bülteni kayıtları sıfır. Son yerel ödeme ve e-posta güvenlik kontrolü başarılı.
+
 ## Komutlar
 
 Depo kökünde PowerShell ile çalıştır.
@@ -140,4 +174,4 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 
 ## Sonraki aşama
 
-Aşama 5 tamamlandı. Bekleyen ortam provaları ve sonraki özellik grubu için kullanıcı yönlendirmesi bekleniyor. Gelecek aşamaların gereksinimleri, RTM ve test tasarım teknikleri kullanıcı yönlendirmesiyle genişletilecek.
+Aşama 6 tamamlandı. Bekleyen ortam provaları ve sonraki özellik grubu için kullanıcı yönlendirmesi bekleniyor. Gelecek aşamaların gereksinimleri, RTM ve test tasarım teknikleri kullanıcı yönlendirmesiyle genişletilecek.

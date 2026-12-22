@@ -44,5 +44,18 @@
 | WISH-04 | TC068 | test_remove_wishlist_item | Removing one favorite retains the other |
 | WISH-05 | TC069 | test_transfer_selected_wishlist_item | Only selected items transfer with their original quantity |
 | WISH-06 | TC070 | test_transfer_without_selection | An empty selection displays a warning and preserves the wishlist and cart |
+| CHECKOUT-01 | TC071 | test_checkout_empty_cart | Empty cart redirects checkout to the cart page |
+| CHECKOUT-02 | TC072 | test_checkout_requires_terms | Checkout requires terms-of-service acceptance |
+| CHECKOUT-03 | TC073–TC074 | test_guest_checkout_start, test_registered_checkout_start | Guest and registered entry paths reach billing with their expected identity state |
+| ADDRESS-01 | TC075–TC077 | test_required_billing_fields, test_invalid_billing_address | Missing and invalid billing data are rejected |
+| ADDRESS-02 | TC078–TC079 | test_billing_same_shipping_address, test_separate_shipping_address | Same and distinct billing/shipping addresses are preserved in the summary |
+| SHIP-01 | TC080 | test_shipping_options | The configured local shipping options and rates are displayed |
+| SHIP-02 | TC081–TC082 | test_select_shipping_method | The two alternate shipping options appear in confirmation |
+| PAYMENT-01 | TC083 | test_offline_payment_method | The sole offline payment method advances to Check / Money Order instructions |
+| CONFIRM-01 | TC084–TC085 | test_checkout_summary_price | Confirmation preserves single-unit and tier-price totals using Decimal |
+| CONFIRM-02 | TC086 | test_checkout_revise_shipping | Shipping can be revised before confirmation and the summary updates |
+| ORDER-01 | TC087–TC088 | test_guest_order_completion, test_registered_order_completion | A guest and registered customer can create distinct pending offline orders |
+| ORDER-02 | TC089 | test_order_history | The new registered customer's order history contains their own order |
+| ORDER-03 | TC090 | test_order_details | Offline order details retain pending payment, shipping, items and total |
 
-The 70 black-box checks cover storefront, catalog, authentication, cart and wishlist workflows. Each test's steps, expected results and execution status are recorded in [TEST_CASES.md](TEST_CASES.md).
+The 90 black-box checks cover storefront, catalog, authentication, cart, wishlist and local offline checkout/order workflows. Each test's steps, expected results and execution status are recorded in [TEST_CASES.md](TEST_CASES.md).
