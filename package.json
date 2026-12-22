@@ -1,0 +1,9 @@
+{
+  "name": "ecommerce-test-automation",
+  "version": "1.0.0",
+  "description": "A student-friendly browser automation project using Python, Selenium WebDriver, pytest and Allure with a local nopCommerce test store.",
+  "devDependencies": {
+    "allure-commandline": "2.46.2"
+  },
+  "private": true
+}
