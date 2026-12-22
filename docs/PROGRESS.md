@@ -22,6 +22,7 @@
 - Aşama 2 — Beş mevcut smoke testi POM mimarisine taşındı. Headless ve Slow koşuları, Allure ve HTML raporları doğrulandı.
 - Aşama 3 — Ürün arama, kategori navigasyonu, filtreleme ve sıralama için 20 yeni test eklendi. Beş smoke testiyle birlikte 25 test doğrulandı.
 - Aşama 4 — Kullanıcı kaydı, giriş, oturum yönetimi ve çıkış için 20 yeni test eklendi. Mevcut 25 testle birlikte tam koşu doğrulandı.
+- TC001–TC045 için İngilizce [test vaka kataloğu](TEST_CASES.md) oluşturuldu ve README bağlantısı eklendi. Senaryolar, önkoşullar, adımlar, beklenen sonuçlar ve test tasarım teknikleri mevcut kodlardan çıkarıldı. Yürütme durumları kayıtlı 45 başarılı Headless sonucu ve TC042 Slow sonucu ile eşleştirildi.
 
 ## Doğrulanmış test sonuçları
 
@@ -103,7 +104,7 @@ Mağaza başlatıcısı açık kalmalı. Test komutları için ikinci terminal k
 - [ ] İnternet bağlantısı yokken mağazanın açılışını, ChromeDriver erişimini ve smoke koşusunu doğrula.
 - Yeni bilgisayarda ayrı uygulama ve veritabanı kurulumu gerekiyor.
 - Kurulum uyumluluk sorunları ve yerel çözüm installation.md dosyasında belgeli. Kısmi deneme veritabanları korunuyor.
-- GitHub Actions ve GitHub yayını ilerleyen aşamalara ait.
+- GitHub özel deposunda `main` dalı yayımlandı. GitHub Actions ilerleyen aşamalara ait.
 
 ## Sonraki aşama
 
