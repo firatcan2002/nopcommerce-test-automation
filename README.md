@@ -1,10 +1,10 @@
 # E-Commerce Test Automation
 
-Five independent Selenium smoke tests exercise a local nopCommerce 5.00.2 sample store as a guest. Each test opens a fresh Chrome session and closes it even after a failure. No test submits credentials or places an order.
+Twenty-five independent Selenium tests exercise a local nopCommerce 5.00.2 sample store as a guest. The suite includes five smoke cases and twenty search, category, filter and sorting cases. Each test opens a fresh Chrome session and closes it even after a failure. No test submits credentials or places an order.
 
 ## Page Object Model (POM)
 
-The five smoke tests use Page Objects to keep Selenium selectors and page interactions in one place. Assertions stay in `tests/test_smoke.py`.
+The tests use Page Objects to keep Selenium selectors and page interactions in one place. Assertions stay in the test modules.
 
 | File | Responsibility |
 | --- | --- |
@@ -13,8 +13,13 @@ The five smoke tests use Page Objects to keep Selenium selectors and page intera
 | `pages/product_page.py` | Product details |
 | `pages/login_page.py` | Login form |
 | `pages/cart_page.py` | Shopping cart |
+| `pages/catalog_page.py` | Shared catalog products and empty results |
+| `pages/search_page.py` | Search validation |
+| `pages/category_page.py` | Category navigation, filters and sorting |
 | `tests/conftest.py` | Browser lifecycle, home fixture, run options and failure reports |
 | `tests/test_smoke.py` | TC001–TC005 smoke scenarios |
+| `tests/test_search.py` | TC006–TC013 search scenarios |
+| `tests/test_catalog.py` | TC014–TC025 category, filter and sorting scenarios |
 
 The `home` fixture opens the storefront and returns a `HomePage`. Navigation methods create the destination Page Object with the same Chrome session and optional Highlighter.
 
